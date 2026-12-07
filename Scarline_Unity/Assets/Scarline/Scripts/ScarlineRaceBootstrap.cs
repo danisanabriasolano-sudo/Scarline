@@ -1,0 +1,78 @@
+using UnityEngine;
+
+namespace Scarline
+{
+    public class ScarlineRaceBootstrap : MonoBehaviour
+    {
+        [Header("Optional hero mesh (drag GLB import)")]
+        public GameObject heroVehiclePrefab;
+
+        public Texture2D asphaltAlbedo;
+        public Texture2D asphaltNormal;
+
+        [Header("URP materials (auto-assigned in editor)")]
+        public Material groundMaterial;
+        public Material roadMaterial;
+        public Material kerbMaterial;
+        public Material policeMaterial;
+
+        void Start()
+        {
+            EnsureLighting();
+            ScarlineRaceWorldBuilder.BuildWorld(this, playMode: true);
+
+            var car = ScarlinePlayerLocator.FindPlayerCar();
+            if (car) SetupCamera(car.transform);
+        }
+
+        void EnsureLighting()
+        {
+            RenderSettings.sun ??= CreateSun();
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.62f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.32f, 0.34f, 0.36f);
+            RenderSettings.ambientGroundColor = new Color(0.08f, 0.1f, 0.09f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.0018f;
+            RenderSettings.fogColor = new Color(0.58f, 0.68f, 0.82f);
+        }
+
+        Light CreateSun()
+        {
+            var existing = GameObject.Find("Sun");
+            if (existing && existing.TryGetComponent<Light>(out var existingLight))
+                return existingLight;
+
+            var go = new GameObject("Sun");
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(1f, 0.96f, 0.88f);
+            light.intensity = 1.35f;
+            light.shadows = LightShadows.Soft;
+            go.transform.rotation = Quaternion.Euler(42f, -58f, 0f);
+            return light;
+        }
+
+        void SetupCamera(Transform car)
+        {
+            foreach (var cam in FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            {
+                if (cam.gameObject.name == "ChaseCamera") continue;
+                cam.gameObject.SetActive(false);
+            }
+
+            var camGo = GameObject.Find("ChaseCamera");
+            if (!camGo)
+            {
+                camGo = new GameObject("ChaseCamera");
+                camGo.AddComponent<ScarlineChaseCamera>();
+            }
+
+            camGo.tag = "MainCamera";
+            var chase = camGo.GetComponent<ScarlineChaseCamera>();
+            chase.SetTarget(car);
+            camGo.transform.position = car.position + new Vector3(0f, 6f, -12f);
+        }
+    }
+}
