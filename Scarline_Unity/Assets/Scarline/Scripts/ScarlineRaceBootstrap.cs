@@ -23,7 +23,11 @@ namespace Scarline
             ApplySceneLighting();
 
             var car = ScarlinePlayerLocator.FindPlayerCar();
-            if (car) SetupCamera(car.transform);
+            if (car)
+            {
+                ScarlineCityGameplayWire.Wire(car);
+                SetupCamera(car.transform);
+            }
         }
 
         void ApplySceneLighting()

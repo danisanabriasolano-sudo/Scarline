@@ -10,6 +10,12 @@ namespace Scarline.Editor
             ScarlineGraphicsSetup.ApplyHighFidelity();
             ScarlineSceneFactory.EnsureMainRaceScene();
         }
+
+        public static void RunAllAndBuildWindows()
+        {
+            RunAll();
+            ScarlinePlayerBuild.BuildWindows();
+        }
     }
 }
 #endif

@@ -28,11 +28,12 @@ namespace Scarline
             var root = new GameObject(WorldRootName);
             BuildGround(root.transform, boot);
             BuildTrack(boot, root.transform);
-            var car = SpawnCar(boot, root.transform, playMode);
-            BuildPolice(root.transform, car.transform, boot);
+            SpawnCar(boot, root.transform, playMode);
 
+#if UNITY_EDITOR
             if (!playMode)
                 FrameSceneView();
+#endif
         }
 
         public static void ApplySavedMaterials(Transform worldRoot, ScarlineRaceBootstrap boot)
@@ -133,25 +134,14 @@ namespace Scarline
                 box.center = new Vector3(0f, 0.45f, 0f);
             }
 
+            if (!root.GetComponent<UI.Speedometer>())
+            {
+                var hud = GameObject.Find("Speedometer HUD") ?? new GameObject("Speedometer HUD");
+                var speed = hud.GetComponent<UI.Speedometer>() ?? hud.AddComponent<UI.Speedometer>();
+                speed.targetBody = root.GetComponent<Rigidbody>();
+            }
+
             return root;
-        }
-
-        static void BuildPolice(Transform parent, Transform player, ScarlineRaceBootstrap boot)
-        {
-            var directorGo = new GameObject("PoliceDirector");
-            directorGo.transform.SetParent(parent, false);
-            var director = directorGo.AddComponent<Police.PolicePursuitDirector>();
-
-            var police = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            police.name = "PoliceCar";
-            police.transform.SetParent(parent, false);
-            police.transform.position = new Vector3(-108f, 0.55f, -28f);
-            police.transform.rotation = Quaternion.LookRotation((SpawnPos - police.transform.position).normalized, Vector3.up);
-            police.transform.localScale = new Vector3(2f, 0.6f, 4.2f);
-            police.GetComponent<Renderer>().sharedMaterial = ScarlineMaterialResolver.Police(boot);
-
-            var unit = police.AddComponent<Police.PoliceUnit>();
-            unit.Configure(player, director);
         }
 
 #if UNITY_EDITOR

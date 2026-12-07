@@ -75,10 +75,16 @@ namespace Scarline.Editor
             if (EditorSceneManager.GetActiveScene().path != ScenePath)
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
+            ScarlineCityGenerator.BuildCityWorld();
+
             var boot = SetBootstrapInOpenScene();
             ScarlineRaceWorldBuilder.BuildWorld(boot, playMode: false);
+
+            var player = GameObject.Find("PlayerCar");
+            ScarlineCityGenerator.WireCityGameplay(player);
+
             EditorSceneManager.SaveOpenScenes();
-            Debug.Log("Scarline: MainRace con pista visible. Pulsa Play.");
+            Debug.Log("Scarline: MainRace + ciudad Full ZIP. Pulsa Play.");
         }
 
         static Scarline.ScarlineRaceBootstrap SetBootstrapInOpenScene()
