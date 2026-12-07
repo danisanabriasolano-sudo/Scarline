@@ -27,8 +27,8 @@ namespace Scarline.Vehicles
 
         void FixedUpdate()
         {
-            float throttle = Input.GetAxis("Vertical");
-            float steer = Input.GetAxis("Horizontal");
+            float throttle = Input.GetAxisRaw("Vertical");
+            float steer = Input.GetAxisRaw("Horizontal");
             bool braking = Input.GetKey(KeyCode.Space);
 
             if (Input.GetKeyDown(KeyCode.LeftShift) && boostRemaining <= 0f)
@@ -48,7 +48,7 @@ namespace Scarline.Vehicles
 
             float factor = Mathf.Clamp01(speed / 5f);
             float direction = Mathf.Abs(forwardSpeed) < 0.1f ? 1f : Mathf.Sign(forwardSpeed);
-            if (Mathf.Abs(throttle) > 0.05f)
+            if (Mathf.Abs(steer) > 0.05f && speed > 1f)
                 body.MoveRotation(body.rotation * Quaternion.Euler(0f, steer * steering * factor * direction * Time.fixedDeltaTime, 0f));
 
             Vector3 local = transform.InverseTransformDirection(body.linearVelocity);

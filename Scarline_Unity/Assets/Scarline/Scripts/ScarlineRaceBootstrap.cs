@@ -20,9 +20,22 @@ namespace Scarline
         {
             EnsureLighting();
             ScarlineRaceWorldBuilder.BuildWorld(this, playMode: true);
+            ApplySceneLighting();
 
             var car = ScarlinePlayerLocator.FindPlayerCar();
             if (car) SetupCamera(car.transform);
+        }
+
+        void ApplySceneLighting()
+        {
+            var dir = FindFirstObjectByType<Light>();
+            if (dir && dir.type == LightType.Directional)
+            {
+                dir.intensity = 1.45f;
+                dir.color = new Color(1f, 0.95f, 0.88f);
+                dir.shadows = LightShadows.Soft;
+                RenderSettings.sun = dir;
+            }
         }
 
         void EnsureLighting()

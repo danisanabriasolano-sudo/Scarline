@@ -6,7 +6,7 @@ namespace Scarline
     public class ScarlineChaseCamera : MonoBehaviour
     {
         public Transform target;
-        public Vector3 offset = new Vector3(0f, 4.8f, -11f);
+        public Vector3 offset = new Vector3(0f, 3.2f, -14f);
         public float followSmooth = 8f;
         public float lookSmooth = 10f;
         public float fovBase = 62f;

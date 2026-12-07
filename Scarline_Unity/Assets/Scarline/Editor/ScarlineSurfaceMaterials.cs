@@ -28,7 +28,16 @@ namespace Scarline.Editor
                 return;
             }
 
-            Save(GroundPath, lit, new Color(0.06f, 0.09f, 0.07f), null, null, 0.2f, 0f);
+            var ground = LoadOrCreate(GroundPath, lit);
+            ground.SetColor("_BaseColor", new Color(0.32f, 0.35f, 0.38f));
+            ground.SetFloat("_Smoothness", 0.22f);
+            if (albedo)
+            {
+                ground.SetTexture("_BaseMap", albedo);
+                ground.SetTextureScale("_BaseMap", new Vector2(64f, 64f));
+            }
+
+            EditorUtility.SetDirty(ground);
             Save(KerbPath, lit, new Color(0.85f, 0.12f, 0.16f), null, null, 0.25f, 0f);
             Save(PolicePath, lit, new Color(0.9f, 0.9f, 0.95f), null, null, 0.5f, 0.15f);
 
@@ -42,7 +51,12 @@ namespace Scarline.Editor
             road.SetColor("_BaseColor", Color.white);
             road.SetFloat("_Smoothness", 0.42f);
             road.SetFloat("_Metallic", 0.08f);
-            if (normal) road.SetTexture("_BumpMap", normal);
+            road.SetTextureScale("_BaseMap", new Vector2(4f, 24f));
+            if (normal)
+            {
+                road.SetTexture("_BumpMap", normal);
+                road.EnableKeyword("_NORMALMAP");
+            }
 
             EditorUtility.SetDirty(road);
             AssetDatabase.SaveAssets();

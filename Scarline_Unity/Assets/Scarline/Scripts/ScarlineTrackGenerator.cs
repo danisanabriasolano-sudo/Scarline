@@ -27,15 +27,20 @@ namespace Scarline
         public void BuildClosedTrack(List<Vector3> controlPoints)
         {
             var spline = ScarlineSplineUtility.MakeClosedCatmull(controlPoints, 8);
-            BuildRoadStrip(spline, 0f, roadWidth, roadMaterial);
-            BuildRoadStrip(spline, -(roadWidth * 0.5f + 2.2f), 1.8f, kerbMaterial);
-            BuildRoadStrip(spline, roadWidth * 0.5f + 2.2f, 1.8f, kerbMaterial);
+            BuildRoadSurface(spline, 0f, roadWidth, roadMaterial);
+            BuildRoadStrip(spline, -(roadWidth * 0.5f + 2.2f), 1.8f, kerbMaterial, 0.12f);
+            BuildRoadStrip(spline, roadWidth * 0.5f + 2.2f, 1.8f, kerbMaterial, 0.12f);
         }
 
-        void BuildRoadStrip(List<Vector3> spline, float lateral, float width, Material mat)
+        void BuildRoadSurface(List<Vector3> spline, float lateral, float width, Material mat)
+        {
+            BuildRoadStrip(spline, lateral, width, mat, roadThickness, addCollider: true);
+        }
+
+        void BuildRoadStrip(List<Vector3> spline, float lateral, float width, Material mat, float thickness = 0f, bool addCollider = false)
         {
             var extrudedMesh = ScarlineSplineUtility.BuildStripMesh(
-                spline, lateral, width, roadThickness, segmentsPerSpan);
+                spline, lateral, width, thickness, segmentsPerSpan);
             var goName = lateral < -0.01f ? "Kerb_L" : lateral > 0.01f ? "Kerb_R" : "Road";
             var child = new GameObject(goName);
             child.transform.SetParent(transform, false);
@@ -43,7 +48,9 @@ namespace Scarline
             mf.sharedMesh = extrudedMesh;
             var mr = child.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat ? mat : ScarlineMaterialFactory.FallbackRoad(null, null);
-            if (lateral == 0f)
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            mr.receiveShadows = true;
+            if (addCollider)
             {
                 var mc = child.AddComponent<MeshCollider>();
                 mc.sharedMesh = extrudedMesh;
@@ -96,14 +103,16 @@ namespace Scarline
                 var right = Vector3.Cross(Vector3.up, tangent).normalized;
 
                 var center = spline[i] + right * lateral;
-                var left = center - right * half + Vector3.up * thickness;
-                var rightV = center + right * half + Vector3.up * thickness;
+                var lift = Vector3.up * Mathf.Max(0.05f, thickness);
+                var left = center - right * half + lift;
+                var rightV = center + right * half + lift;
 
                 var baseIdx = verts.Count;
                 verts.Add(left);
                 verts.Add(rightV);
-                uvs.Add(new Vector2(0f, i * 0.08f));
-                uvs.Add(new Vector2(1f, i * 0.08f));
+                var vCoord = i * 0.35f;
+                uvs.Add(new Vector2(0f, vCoord));
+                uvs.Add(new Vector2(1f, vCoord));
 
                 if (i > 0)
                 {
@@ -149,7 +158,12 @@ namespace Scarline
                 m.SetColor("_BaseColor", Color.white);
             }
 
-            if (normal) m.SetTexture("_BumpMap", normal);
+            if (normal)
+            {
+                m.SetTexture("_BumpMap", normal);
+                m.EnableKeyword("_NORMALMAP");
+            }
+
             return m;
         }
 
