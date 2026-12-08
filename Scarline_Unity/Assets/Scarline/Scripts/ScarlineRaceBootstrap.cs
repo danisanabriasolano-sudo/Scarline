@@ -32,6 +32,15 @@ namespace Scarline
                 ScarlineCityGameplayWire.Wire(car);
                 SetupCamera(car.transform);
             }
+            else
+                SetupCamera(FindFallbackCameraTarget());
+        }
+
+        static Transform FindFallbackCameraTarget()
+        {
+            var city = GameObject.Find(ScarlineWorldNames.CityRoot);
+            if (city) return city.transform;
+            return null;
         }
 
         void ApplySceneLighting()
@@ -64,6 +73,12 @@ namespace Scarline
 
         void EnsureLighting()
         {
+            if (!RenderSettings.skybox)
+            {
+                var sky = Resources.Load<Material>("Skybox");
+                if (sky) RenderSettings.skybox = sky;
+            }
+
             if (RenderSettings.skybox)
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
 
@@ -94,25 +109,45 @@ namespace Scarline
             return light;
         }
 
-        void SetupCamera(Transform car)
+        void SetupCamera(Transform target)
         {
-            foreach (var cam in FindObjectsByType<Camera>(FindObjectsSortMode.None))
-            {
-                if (cam.gameObject.name == "ChaseCamera") continue;
-                cam.gameObject.SetActive(false);
-            }
-
             var camGo = GameObject.Find("ChaseCamera");
+            if (!camGo) camGo = GameObject.FindWithTag("MainCamera");
             if (!camGo)
             {
                 camGo = new GameObject("ChaseCamera");
-                camGo.AddComponent<ScarlineChaseCamera>();
+                camGo.AddComponent<Camera>();
             }
 
+            camGo.SetActive(true);
             camGo.tag = "MainCamera";
+
+            if (!camGo.TryGetComponent<AudioListener>(out _))
+            {
+                foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+                    Object.Destroy(listener);
+                camGo.AddComponent<AudioListener>();
+            }
+
+            foreach (var cam in FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            {
+                if (cam.gameObject == camGo) continue;
+                cam.enabled = false;
+            }
+
+            var camera = camGo.GetComponent<Camera>();
+            if (camera) camera.enabled = true;
+
+            ScarlineStartup.MakeCameraBuildSafe(camera);
+
             var chase = camGo.GetComponent<ScarlineChaseCamera>();
-            chase.SetTarget(car);
-            camGo.transform.position = car.position + new Vector3(0f, 6f, -12f);
+            if (!chase) chase = camGo.AddComponent<ScarlineChaseCamera>();
+
+            if (target)
+            {
+                chase.SetTarget(target);
+                camGo.transform.position = target.position + new Vector3(0f, 6f, -12f);
+            }
         }
     }
 }

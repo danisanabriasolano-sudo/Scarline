@@ -26,11 +26,19 @@ namespace Scarline
             var urp = GetComponent<UniversalAdditionalCameraData>();
             if (!urp) urp = gameObject.AddComponent<UniversalAdditionalCameraData>();
             urp.renderPostProcessing = true;
+            urp.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            urp.allowHDROutput = false;
+            ScarlineStartup.MakeCameraBuildSafe(cam);
         }
 
         void LateUpdate()
         {
-            if (!target) return;
+            if (!target)
+            {
+                if (cam && cam.clearFlags != CameraClearFlags.Skybox)
+                    cam.clearFlags = CameraClearFlags.Skybox;
+                return;
+            }
             if (!targetBody) targetBody = target.GetComponent<Rigidbody>();
 
             var rot = Quaternion.Euler(0f, target.eulerAngles.y, 0f);

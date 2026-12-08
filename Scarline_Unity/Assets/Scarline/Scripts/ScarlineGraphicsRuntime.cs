@@ -39,12 +39,12 @@ namespace Scarline
                 if (data)
                 {
                     data.renderPostProcessing = true;
-                    data.antialiasing = AntialiasingMode.TemporalAntiAliasing;
+                    data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
                     data.antialiasingQuality = AntialiasingQuality.High;
-                    data.taaSettings.quality = TemporalAAQuality.High;
-                    data.taaSettings.baseBlendFactor = 0.875f;
-                    data.taaSettings.jitterScale = 0.85f;
+                    data.allowHDROutput = false;
                 }
+
+                ScarlineStartup.MakeCameraBuildSafe(cam);
             }
 #endif
         }
