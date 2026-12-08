@@ -11,6 +11,7 @@ namespace Scarline
 
         public void Apply()
         {
+            profile ??= Resources.Load<ScarlineCityLookProfile>("ScarlineCityLookProfile");
             if (!profile) return;
 
             foreach (var r in GetComponentsInChildren<Renderer>(true))

@@ -48,6 +48,8 @@ namespace Scarline
 
         void RepairCityMaterials()
         {
+            cityLookProfile ??= Resources.Load<ScarlineCityLookProfile>("ScarlineCityLookProfile");
+
             var city = GameObject.Find(ScarlineWorldNames.CityRoot);
             if (!city) return;
 

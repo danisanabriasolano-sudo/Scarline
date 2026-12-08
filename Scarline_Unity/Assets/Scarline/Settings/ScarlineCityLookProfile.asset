@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b85ee15aac1ce141b516ee92ebf2299, type: 3}
+  m_Name: ScarlineCityLookProfile
+  m_EditorClassIdentifier: Assembly-CSharp::Scarline.ScarlineCityLookProfile
+  kenneyCommercial: {fileID: 2100000, guid: 2a75468b69d5492429dfa58c167c7517, type: 2}
+  kenneyIndustrial: {fileID: 2100000, guid: c1904596900128d409d0c2eec598271d, type: 2}
+  road: {fileID: 2100000, guid: 6419e943877125240aedd92b89a517a7, type: 2}
+  sidewalk: {fileID: 2100000, guid: d2bc06e35b7f55e4ab9b8aaa92aebf0a, type: 2}
+  ground: {fileID: 2100000, guid: 813ee07da04499743af5a7ad5b98f5a3, type: 2}
+  park: {fileID: 2100000, guid: 4e89d41fb58dea24f99d4e489060ebb2, type: 2}
+  laneLine: {fileID: 2100000, guid: b97ccbbdc72d3de4b94769deab3e6e79, type: 2}
+  streetLamp: {fileID: 2100000, guid: 851d2d49f76c44947b3317e127acf838, type: 2}
+  windowGlow: {fileID: 2100000, guid: 475a662bc471aa947ae11e5e24bdfde7, type: 2}
+  heroVehicle: {fileID: 2100000, guid: efd086fb4fc51954b823400067a73809, type: 2}
