@@ -20,15 +20,25 @@ namespace Scarline.Editor
 
             var city = new GameObject(CityRootName);
 
-            var ground = Mat(new Color(0.17f, 0.21f, 0.19f));
-            var road = Mat(new Color(0.065f, 0.07f, 0.08f));
-            var walk = Mat(new Color(0.42f, 0.43f, 0.41f));
-            var fac1 = Mat(new Color(0.36f, 0.42f, 0.48f));
-            var fac2 = Mat(new Color(0.55f, 0.46f, 0.36f));
-            var glass = Mat(new Color(0.08f, 0.18f, 0.24f));
-            var green = Mat(new Color(0.12f, 0.29f, 0.13f));
+            ScarlineCityMaterials.EnsureAll(
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ExternalAssets/Textures/clean_asphalt_diff_2k.jpg"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ExternalAssets/Textures/clean_asphalt_nor_gl_2k.jpg"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ExternalAssets/Textures/clean_asphalt_rough_2k.jpg"));
+
+            var ground = ScarlineCityMaterials.Ground ?? Mat(new Color(0.17f, 0.21f, 0.19f));
+            var road = ScarlineCityMaterials.Road ?? Mat(new Color(0.065f, 0.07f, 0.08f));
+            var walk = ScarlineCityMaterials.Walk ?? Mat(new Color(0.42f, 0.43f, 0.41f));
+            var fac1 = ScarlineCityMaterials.FacadeA ?? Mat(new Color(0.36f, 0.42f, 0.48f));
+            var fac2 = ScarlineCityMaterials.FacadeB ?? Mat(new Color(0.55f, 0.46f, 0.36f));
+            var glass = ScarlineCityMaterials.Glass ?? Mat(new Color(0.08f, 0.18f, 0.24f));
+            var green = ScarlineCityMaterials.Park ?? Mat(new Color(0.12f, 0.29f, 0.13f));
+            var lane = ScarlineCityMaterials.LaneLine ?? glass;
+            var windowGlow = ScarlineCityMaterials.WindowGlow ?? glass;
+            var lampMat = ScarlineCityMaterials.StreetLamp ?? glass;
             var blue = Mat(new Color(0.08f, 0.27f, 0.75f));
-            var policeMat = Mat(new Color(0.035f, 0.055f, 0.09f));
+            var policeMat = ScarlineSurfaceMaterials.Police ?? Mat(new Color(0.035f, 0.055f, 0.09f));
+
+            var presentation = AddCityPresentation(city.transform);
 
             Cube(city.transform, "City Ground", new Vector3(0f, -0.65f, 0f), new Vector3(540f, 1f, 540f), ground, true);
 
@@ -37,6 +47,7 @@ namespace Scarline.Editor
                 var p = i * 90f;
                 Cube(city.transform, $"North South Avenue {i}", new Vector3(p, 0f, 0f), new Vector3(18f, 0.12f, 520f), road, true);
                 Cube(city.transform, $"East West Avenue {i}", new Vector3(0f, 0f, p), new Vector3(520f, 0.12f, 18f), road, true);
+                AddAvenueLaneLines(city.transform, p, lane);
                 Cube(city.transform, $"NS Walk L {i}", new Vector3(p - 11f, 0.12f, 0f), new Vector3(3f, 0.25f, 520f), walk, true);
                 Cube(city.transform, $"NS Walk R {i}", new Vector3(p + 11f, 0.12f, 0f), new Vector3(3f, 0.25f, 520f), walk, true);
                 Cube(city.transform, $"EW Walk L {i}", new Vector3(0f, 0.12f, p - 11f), new Vector3(520f, 0.25f, 3f), walk, true);
@@ -56,13 +67,15 @@ namespace Scarline.Editor
                         var ox = (b % 2 == 0 ? -1f : 1f) * 23f;
                         var oz = (b < 2 ? -1f : 1f) * 23f;
                         var h = 14f + (Mathf.Abs(x * 13 + z * 7 + b * 5) % 4) * 7f;
-                        Cube(city.transform, $"Building {x}_{z}_{b}", new Vector3(cx + ox, h / 2f, cz + oz),
+                        var pos = new Vector3(cx + ox, h / 2f, cz + oz);
+                        Cube(city.transform, $"Building {x}_{z}_{b}", pos,
                             new Vector3(19f, h, 19f), b % 2 == 0 ? fac1 : fac2, true);
-                        Cube(city.transform, $"Window {x}_{z}_{b}", new Vector3(cx + ox, h * 0.62f, cz + oz + 9.56f),
-                            new Vector3(14f, 2f, 0.12f), glass, false);
+                        AddBuildingFacadeDetail(city.transform, pos, h, cz + oz, windowGlow, glass);
                     }
                 }
             }
+
+            AddStreetLighting(city.transform, lampMat);
 
             Cube(city.transform, "Ring Highway North", new Vector3(0f, 0.1f, 250f), new Vector3(540f, 0.2f, 24f), road, true);
             Cube(city.transform, "Ring Highway South", new Vector3(0f, 0.1f, -250f), new Vector3(540f, 0.2f, 24f), road, true);
@@ -103,14 +116,139 @@ namespace Scarline.Editor
             var chaser = cop.AddComponent<PoliceChaser>();
             chaser.director = director;
 
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.56f, 0.62f);
-            RenderSettings.ambientEquatorColor = new Color(0.38f, 0.4f, 0.42f);
-            RenderSettings.ambientGroundColor = new Color(0.15f, 0.16f, 0.14f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.58f, 0.66f, 0.82f);
+            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.38f, 0.4f);
+            RenderSettings.ambientGroundColor = new Color(0.1f, 0.12f, 0.11f);
             RenderSettings.fog = true;
-            RenderSettings.fogColor = new Color(0.62f, 0.69f, 0.75f);
-            RenderSettings.fogDensity = 0.0015f;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.58f, 0.68f, 0.82f);
+            RenderSettings.fogDensity = 0.0016f;
 
-            Debug.Log("Scarline: CityWorld generado (edificios + tráfico del ZIP Full).");
+            var hdri = ScarlineHdriSetup.HdriSkybox;
+            if (hdri) RenderSettings.skybox = hdri;
+            else if (ScarlineCityMaterials.Skybox) RenderSettings.skybox = ScarlineCityMaterials.Skybox;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+            RenderSettings.ambientIntensity = 1.12f;
+
+            if (presentation) presentation.RenderProbe();
+
+            Debug.Log("Scarline: CityWorld presentación PS5 (HDR, luces, carriles).");
+        }
+
+        static ReflectionProbe AddCityPresentation(Transform city)
+        {
+            var root = city.Find("CityPresentation");
+            if (root) Object.DestroyImmediate(root.gameObject);
+
+            var presentationRoot = new GameObject("CityPresentation");
+            presentationRoot.transform.SetParent(city, false);
+
+            var driver = presentationRoot.AddComponent<Scarline.ScarlineReflectionDriver>();
+
+            var probeGo = new GameObject("City Reflection Probe");
+            probeGo.transform.SetParent(presentationRoot.transform, false);
+            probeGo.transform.position = new Vector3(0f, 42f, 0f);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.size = new Vector3(520f, 140f, 520f);
+            probe.resolution = 512;
+            probe.hdr = true;
+            probe.boxProjection = true;
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+            probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+
+            var probeNear = new GameObject("Player Reflection Probe");
+            probeNear.transform.SetParent(presentationRoot.transform, false);
+            probeNear.transform.position = new Vector3(0f, 8f, -40f);
+            var near = probeNear.AddComponent<ReflectionProbe>();
+            near.size = new Vector3(120f, 50f, 120f);
+            near.resolution = 256;
+            near.hdr = true;
+            near.boxProjection = true;
+            near.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            near.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+
+            driver.probes = new[] { probe, near };
+
+            var sun = Object.FindAnyObjectByType<Light>();
+            if (sun && sun.type == LightType.Directional)
+            {
+                sun.intensity = 1.72f;
+                sun.color = new Color(1f, 0.93f, 0.84f);
+                sun.shadows = LightShadows.Soft;
+                sun.shadowStrength = 0.9f;
+                sun.shadowBias = 0.05f;
+                sun.shadowNormalBias = 0.28f;
+                RenderSettings.sun = sun;
+            }
+
+            return probe;
+        }
+
+        static void AddAvenueLaneLines(Transform parent, float avenueCoord, Material lane)
+        {
+            for (var t = -240f; t <= 240f; t += 24f)
+            {
+                Cube(parent, $"Lane NS {avenueCoord} {t}", new Vector3(avenueCoord, 0.14f, t),
+                    new Vector3(0.35f, 0.02f, 7f), lane, false);
+                Cube(parent, $"Lane EW {avenueCoord} {t}", new Vector3(t, 0.14f, avenueCoord),
+                    new Vector3(7f, 0.02f, 0.35f), lane, false);
+            }
+        }
+
+        static void AddBuildingFacadeDetail(Transform parent, Vector3 buildingCenter, float height, float blockZ,
+            Material glow, Material glass)
+        {
+            var floors = Mathf.FloorToInt(height / 4.5f);
+            for (var f = 2; f < floors; f++)
+            {
+                var y = f * 4.5f;
+                if (buildingCenter.z < blockZ)
+                {
+                    Cube(parent, "WinGlow", buildingCenter + new Vector3(0f, y - height * 0.5f + 2f, 9.58f),
+                        new Vector3(12f, 1.4f, 0.08f), f % 2 == 0 ? glow : glass, false);
+                }
+                else
+                {
+                    Cube(parent, "WinGlow", buildingCenter + new Vector3(9.58f, y - height * 0.5f + 2f, 0f),
+                        new Vector3(0.08f, 1.4f, 12f), f % 2 == 0 ? glow : glass, false);
+                }
+            }
+
+            Cube(parent, "Crown", buildingCenter + new Vector3(0f, height * 0.5f - 0.35f, 0f),
+                new Vector3(15f, 0.55f, 15f), glass, false);
+        }
+
+        static void AddStreetLighting(Transform parent, Material lampMat)
+        {
+            var lightsRoot = new GameObject("Street Lights");
+            lightsRoot.transform.SetParent(parent, false);
+
+            var count = 0;
+            foreach (var x in new[] { -180f, -90f, 0f, 90f, 180f })
+            {
+                foreach (var z in new[] { -120f, -40f, 40f, 120f })
+                {
+                    if (count++ > 22) return;
+                    var basePos = new Vector3(x + 14f, 0f, z + 14f);
+                    var pole = Cube(lightsRoot.transform, $"Lamp {count}", basePos + new Vector3(0f, 3.2f, 0f),
+                        new Vector3(0.22f, 6.4f, 0.22f), lampMat, false);
+                    pole.GetComponent<Renderer>().sharedMaterial = lampMat;
+                    var head = Cube(lightsRoot.transform, $"Lamp Head {count}", basePos + new Vector3(0f, 6.6f, 0.35f),
+                        new Vector3(0.55f, 0.22f, 0.9f), lampMat, false);
+
+                    var lightGo = new GameObject($"Lamp Light {count}");
+                    lightGo.transform.SetParent(lightsRoot.transform, false);
+                    lightGo.transform.position = basePos + new Vector3(0f, 6.55f, 0.5f);
+                    var pl = lightGo.AddComponent<Light>();
+                    pl.type = LightType.Point;
+                    pl.range = 28f;
+                    pl.intensity = 1.35f;
+                    pl.color = new Color(1f, 0.9f, 0.7f);
+                    pl.shadows = LightShadows.Soft;
+                }
+            }
         }
 
         public static void WireCityGameplay(GameObject playerCar) =>

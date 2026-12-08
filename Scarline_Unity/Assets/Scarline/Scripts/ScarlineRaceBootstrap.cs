@@ -44,6 +44,9 @@ namespace Scarline
 
         void EnsureLighting()
         {
+            if (RenderSettings.skybox)
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+
             RenderSettings.sun ??= CreateSun();
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.55f, 0.62f, 0.78f);

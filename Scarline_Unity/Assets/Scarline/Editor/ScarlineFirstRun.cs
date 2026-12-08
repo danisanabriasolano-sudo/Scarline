@@ -19,7 +19,8 @@ namespace Scarline.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
 
             ScarlineAssetImport.EnsureVehicleModel();
-            ScarlineGraphicsSetup.ApplyHighFidelity();
+            ScarlineHdriSetup.Ensure();
+            ScarlineGraphicsSetup.ApplyHighFidelity(forceRebuildVolume: true);
             ScarlineSceneFactory.EnsureMainRaceScene();
         }
     }
@@ -97,6 +98,8 @@ namespace Scarline.Editor
             if (!boot) boot = root.AddComponent<Scarline.ScarlineRaceBootstrap>();
             AssignTextures(boot);
             ScarlineSurfaceMaterials.EnsureAll(boot.asphaltAlbedo, boot.asphaltNormal);
+            ScarlineCityMaterials.EnsureAll(boot.asphaltAlbedo, boot.asphaltNormal,
+                AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ExternalAssets/Textures/clean_asphalt_rough_2k.jpg"));
             boot.groundMaterial = ScarlineSurfaceMaterials.Ground;
             boot.roadMaterial = ScarlineSurfaceMaterials.Road;
             boot.kerbMaterial = ScarlineSurfaceMaterials.Kerb;
