@@ -104,6 +104,7 @@ namespace Scarline.Editor
             boot.roadMaterial = ScarlineSurfaceMaterials.Road;
             boot.kerbMaterial = ScarlineSurfaceMaterials.Kerb;
             boot.policeMaterial = ScarlineSurfaceMaterials.Police;
+            boot.cityLookProfile = ScarlineCityLookSetup.EnsureProfile();
 
             if (!root.GetComponent<Scarline.ScarlineGraphicsRuntime>())
                 root.AddComponent<Scarline.ScarlineGraphicsRuntime>();

@@ -16,9 +16,13 @@ namespace Scarline
         public Material kerbMaterial;
         public Material policeMaterial;
 
+        [Header("City look (textures Kenney + calles)")]
+        public ScarlineCityLookProfile cityLookProfile;
+
         void Start()
         {
             EnsureLighting();
+            RepairCityMaterials();
             ScarlineRaceWorldBuilder.BuildWorld(this, playMode: true);
             ApplySceneLighting();
 
@@ -40,6 +44,20 @@ namespace Scarline
                 dir.shadows = LightShadows.Soft;
                 RenderSettings.sun = dir;
             }
+        }
+
+        void RepairCityMaterials()
+        {
+            var city = GameObject.Find(ScarlineWorldNames.CityRoot);
+            if (!city) return;
+
+            var repair = city.GetComponent<ScarlineCityMaterialRepair>();
+            if (!repair) repair = city.AddComponent<ScarlineCityMaterialRepair>();
+            if (!cityLookProfile && repair.profile)
+                cityLookProfile = repair.profile;
+            else if (cityLookProfile)
+                repair.profile = cityLookProfile;
+            repair.Apply();
         }
 
         void EnsureLighting()

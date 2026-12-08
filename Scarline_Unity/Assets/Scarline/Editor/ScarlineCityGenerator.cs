@@ -8,7 +8,7 @@ namespace Scarline.Editor
     /// <summary>Ciudad greybox del ZIP Scarline_Full_Unity6 (calles, edificios, anillo vial).</summary>
     public static class ScarlineCityGenerator
     {
-        public const string CityRootName = "CityWorld";
+        public const string CityRootName = Scarline.ScarlineWorldNames.CityRoot;
 
         [MenuItem("Scarline/Build City World (Full ZIP)")]
         public static void BuildMenu() => BuildCityWorld();
@@ -150,6 +150,8 @@ namespace Scarline.Editor
 
             if (presentation) presentation.RenderProbe();
 
+            ScarlineCityLookSetup.BindAndRepairCity(city);
+
             Debug.Log(useKenneyMeshes
                 ? "Scarline: CityWorld Kenney CC0 + presentación PS5."
                 : "Scarline: CityWorld presentación PS5 (greybox fallback).");
@@ -167,7 +169,7 @@ namespace Scarline.Editor
             {
                 var name = ScarlineKenneyCityImport.PickIndustrial(i * 17 + 3);
                 PlaceKenneyMesh(parent, $"Industrial Ring {i}", spots[i], i * 55, 3.4f,
-                    ScarlineKenneyCityImport.LoadIndustrial(name));
+                    ScarlineKenneyCityImport.LoadIndustrial(name), ScarlineKenneyMaterials.Industrial);
             }
         }
 
@@ -184,11 +186,11 @@ namespace Scarline.Editor
             }
 
             var scale = tallBlock ? 3.6f : 3.15f;
-            PlaceKenneyMesh(parent, label, groundPos, yaw, scale, asset);
+            PlaceKenneyMesh(parent, label, groundPos, yaw, scale, asset, ScarlineKenneyMaterials.Commercial);
         }
 
         static void PlaceKenneyMesh(Transform parent, string label, Vector3 groundPos, float yaw, float scale,
-            GameObject asset)
+            GameObject asset, Material sharedKenneyMat)
         {
             if (!asset) return;
 
@@ -197,6 +199,8 @@ namespace Scarline.Editor
             inst.transform.position = groundPos;
             inst.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             inst.transform.localScale = Vector3.one * scale;
+            if (sharedKenneyMat)
+                Scarline.ScarlineUrpMaterialUtil.ApplyToAllRenderers(inst, sharedKenneyMat);
             FitWorldBoxCollider(inst);
         }
 

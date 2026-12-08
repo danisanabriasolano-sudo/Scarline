@@ -7,7 +7,7 @@ namespace Scarline
 {
     public static class ScarlineRaceWorldBuilder
     {
-        public const string WorldRootName = "RaceWorld";
+        public const string WorldRootName = ScarlineWorldNames.RaceRoot;
         static readonly Vector3 SpawnPos = new(-120f, 0.35f, -38f);
         static readonly Vector3 SpawnForward = new(1f, 0f, 0f);
 
@@ -117,6 +117,7 @@ namespace Scarline
             var visual = root.GetComponent<Vehicles.ScarlineVehicleVisual>();
             if (!visual) visual = root.AddComponent<Vehicles.ScarlineVehicleVisual>();
             visual.ApplyToChild(bodyInstance.transform);
+            ScarlineVehicleMaterialFix.FixHeroBody(bodyInstance, boot.cityLookProfile);
 
             var rb = root.GetComponent<Rigidbody>();
             if (!rb) rb = root.AddComponent<Rigidbody>();

@@ -54,6 +54,8 @@ namespace Scarline.Editor
                 }
             }
 
+            ScarlineKenneyMaterials.EnsureAll();
+
             AssetDatabase.SaveAssets();
             Debug.Log("Scarline: Kenney City Kit listo para colocar en escena.");
         }

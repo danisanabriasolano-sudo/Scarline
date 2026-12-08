@@ -22,6 +22,7 @@ namespace Scarline.Editor
         public static void ApplyPs5Presentation()
         {
             ScarlineHdriSetup.Ensure();
+            ScarlineCityLookSetup.EnsureProfile();
             ApplyHighFidelity(forceRebuildVolume: true);
             ScarlineSceneFactory.RefreshMainRaceScene();
         }
