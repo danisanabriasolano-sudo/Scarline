@@ -7,6 +7,7 @@ namespace Scarline.Editor
         public static void RunAll()
         {
             ScarlineAssetImport.EnsureVehicleModel();
+            ScarlineKenneyCityImport.EnsureImported();
             ScarlineHdriSetup.Ensure();
             ScarlineGraphicsSetup.ApplyHighFidelity(forceRebuildVolume: true);
             ScarlineSceneFactory.EnsureMainRaceScene();

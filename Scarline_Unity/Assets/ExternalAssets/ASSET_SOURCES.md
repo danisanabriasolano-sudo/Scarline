@@ -17,6 +17,13 @@ Only import assets whose individual licence is recorded here. Do not assume that
 - Download 2K or 4K diffuse, normal (OpenGL), roughness and AO maps from the source page.
 - Import to `/Game/Environment/Materials/Asphalt`; set diffuse as Base Color, normal as Normal, roughness as Roughness. Use tiling UVs and do not use the 8K source on mobile.
 
+## Urban environment — Kenney City Kit (Commercial + Industrial)
+- Source: https://kenney.nl/assets/city-kit-commercial and https://kenney.nl/assets/city-kit-industrial
+- Mirrors used for Scarline import: OpenGameArt.org (`kenney_city-kit-commercial_2.1.zip`, `kenney_city-kit-industrial_2.0.zip`)
+- Licence: CC0 1.0 Universal (Kenney)
+- Location in Unity: `Assets/ExternalAssets/CityKenney/` (`commercial/` + `industrial/` GLB meshes)
+- Intended use: replace greybox city blocks in `MainRace` with modular low-poly buildings
+
 ## Additional vehicle option — Grab3D Sports Car
 - Source: https://grab3d.com/models/vehicles/sports-car/
 - Licence stated by source: CC0 1.0.

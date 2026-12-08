@@ -20,6 +20,9 @@ namespace Scarline.Editor
 
             var city = new GameObject(CityRootName);
 
+            ScarlineKenneyCityImport.EnsureImported();
+            var useKenneyMeshes = ScarlineKenneyCityImport.HasCityMeshes;
+
             ScarlineCityMaterials.EnsureAll(
                 AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ExternalAssets/Textures/clean_asphalt_diff_2k.jpg"),
                 AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ExternalAssets/Textures/clean_asphalt_nor_gl_2k.jpg"),
@@ -66,14 +69,28 @@ namespace Scarline.Editor
                     {
                         var ox = (b % 2 == 0 ? -1f : 1f) * 23f;
                         var oz = (b < 2 ? -1f : 1f) * 23f;
-                        var h = 14f + (Mathf.Abs(x * 13 + z * 7 + b * 5) % 4) * 7f;
-                        var pos = new Vector3(cx + ox, h / 2f, cz + oz);
-                        Cube(city.transform, $"Building {x}_{z}_{b}", pos,
-                            new Vector3(19f, h, 19f), b % 2 == 0 ? fac1 : fac2, true);
-                        AddBuildingFacadeDetail(city.transform, pos, h, cz + oz, windowGlow, glass);
+                        var seed = x * 13 + z * 7 + b * 5;
+                        var lot = new Vector3(cx + ox, 0f, cz + oz);
+                        if (useKenneyMeshes)
+                        {
+                            var tall = Mathf.Abs(seed) % 3 == 0;
+                            PlaceKenneyBuilding(city.transform, $"Building {x}_{z}_{b}", seed, tall, lot,
+                                seed * 29 % 360);
+                        }
+                        else
+                        {
+                            var h = 14f + (Mathf.Abs(seed) % 4) * 7f;
+                            var pos = lot + Vector3.up * (h * 0.5f);
+                            Cube(city.transform, $"Building {x}_{z}_{b}", pos,
+                                new Vector3(19f, h, 19f), b % 2 == 0 ? fac1 : fac2, true);
+                            AddBuildingFacadeDetail(city.transform, pos, h, cz + oz, windowGlow, glass);
+                        }
                     }
                 }
             }
+
+            if (useKenneyMeshes)
+                PlaceKenneyRingBlocks(city.transform);
 
             AddStreetLighting(city.transform, lampMat);
 
@@ -133,7 +150,71 @@ namespace Scarline.Editor
 
             if (presentation) presentation.RenderProbe();
 
-            Debug.Log("Scarline: CityWorld presentación PS5 (HDR, luces, carriles).");
+            Debug.Log(useKenneyMeshes
+                ? "Scarline: CityWorld Kenney CC0 + presentación PS5."
+                : "Scarline: CityWorld presentación PS5 (greybox fallback).");
+        }
+
+        static void PlaceKenneyRingBlocks(Transform parent)
+        {
+            var spots = new[]
+            {
+                new Vector3(-220f, 0f, 220f), new Vector3(220f, 0f, 220f), new Vector3(-220f, 0f, -220f),
+                new Vector3(220f, 0f, -220f), new Vector3(0f, 0f, 220f), new Vector3(0f, 0f, -220f)
+            };
+
+            for (var i = 0; i < spots.Length; i++)
+            {
+                var name = ScarlineKenneyCityImport.PickIndustrial(i * 17 + 3);
+                PlaceKenneyMesh(parent, $"Industrial Ring {i}", spots[i], i * 55, 3.4f,
+                    ScarlineKenneyCityImport.LoadIndustrial(name));
+            }
+        }
+
+        static void PlaceKenneyBuilding(Transform parent, string label, int seed, bool tallBlock, Vector3 groundPos,
+            float yaw)
+        {
+            var file = ScarlineKenneyCityImport.PickCommercial(seed, tallBlock);
+            var asset = ScarlineKenneyCityImport.LoadCommercial(file);
+            if (!asset)
+            {
+                Cube(parent, label, groundPos + Vector3.up * 8f, new Vector3(14f, 16f, 14f),
+                    tallBlock ? ScarlineCityMaterials.FacadeA : ScarlineCityMaterials.FacadeB, true);
+                return;
+            }
+
+            var scale = tallBlock ? 3.6f : 3.15f;
+            PlaceKenneyMesh(parent, label, groundPos, yaw, scale, asset);
+        }
+
+        static void PlaceKenneyMesh(Transform parent, string label, Vector3 groundPos, float yaw, float scale,
+            GameObject asset)
+        {
+            if (!asset) return;
+
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            inst.name = label;
+            inst.transform.position = groundPos;
+            inst.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            inst.transform.localScale = Vector3.one * scale;
+            FitWorldBoxCollider(inst);
+        }
+
+        static void FitWorldBoxCollider(GameObject root)
+        {
+            if (root.GetComponentInChildren<Collider>()) return;
+
+            var renderers = root.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return;
+
+            var bounds = renderers[0].bounds;
+            for (var i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+
+            var box = root.AddComponent<BoxCollider>();
+            box.center = root.transform.InverseTransformPoint(bounds.center);
+            var size = root.transform.InverseTransformVector(bounds.size);
+            box.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
         }
 
         static ReflectionProbe AddCityPresentation(Transform city)
