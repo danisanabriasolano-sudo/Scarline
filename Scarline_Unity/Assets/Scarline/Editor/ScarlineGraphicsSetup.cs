@@ -50,6 +50,7 @@ namespace Scarline.Editor
             }
 
             renderer.renderingMode = RenderingMode.ForwardPlus;
+            PruneNullRendererFeatures(renderer);
             WireRendererPostAndSsao(renderer);
 
             var urp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(UrpAssetPath);
@@ -115,7 +116,33 @@ namespace Scarline.Editor
             else
                 Debug.LogWarning("Scarline: no se encontró PostProcessData del paquete URP; el bloom/ACES no funcionará en build.");
 
+            PruneNullRendererFeatures(renderer);
             EnsureSsaoFeature(renderer);
+        }
+
+        static void PruneNullRendererFeatures(UniversalRendererData renderer)
+        {
+            if (!renderer)
+                return;
+
+            var rendererSo = new SerializedObject(renderer);
+            var features = rendererSo.FindProperty("m_RendererFeatures");
+            var map = rendererSo.FindProperty("m_RendererFeatureMap");
+            if (features == null)
+                return;
+
+            for (var i = features.arraySize - 1; i >= 0; i--)
+            {
+                if (features.GetArrayElementAtIndex(i).objectReferenceValue != null)
+                    continue;
+
+                features.DeleteArrayElementAtIndex(i);
+                if (map != null && i < map.arraySize)
+                    map.DeleteArrayElementAtIndex(i);
+            }
+
+            rendererSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(renderer);
         }
 
         static void EnsureSsaoFeature(UniversalRendererData renderer)
@@ -159,6 +186,7 @@ namespace Scarline.Editor
                 rendererSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
+            PruneNullRendererFeatures(renderer);
             EditorUtility.SetDirty(renderer);
         }
 
