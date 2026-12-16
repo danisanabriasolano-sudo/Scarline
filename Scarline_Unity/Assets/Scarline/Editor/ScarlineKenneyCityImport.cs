@@ -10,11 +10,13 @@ namespace Scarline.Editor
     {
         public const string Root = "Assets/ExternalAssets/CityKenney";
 
-        static readonly string[] CommercialBuildings =
+        static readonly string[] BlockBuildings =
         {
-            "building-a", "building-b", "building-c", "building-d", "building-e", "building-f", "building-g",
-            "building-h", "building-i", "building-j", "building-k", "building-l", "building-m", "building-n",
-            "low-detail-building-wide-a", "low-detail-building-wide-b"
+            "low-detail-building-a", "low-detail-building-b", "low-detail-building-c", "low-detail-building-d",
+            "low-detail-building-e", "low-detail-building-f", "low-detail-building-g", "low-detail-building-h",
+            "low-detail-building-i", "low-detail-building-j", "low-detail-building-k", "low-detail-building-l",
+            "low-detail-building-m", "low-detail-building-n", "low-detail-building-wide-a", "low-detail-building-wide-b",
+            "building-a", "building-b", "building-c", "building-d", "building-e", "building-f"
         };
 
         static readonly string[] Skyscrapers =
@@ -43,7 +45,8 @@ namespace Scarline.Editor
                 if (AssetImporter.GetAtPath(rel) is ModelImporter importer)
                 {
                     importer.globalScale = 1f;
-                    importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                    importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                    importer.materialLocation = ModelImporterMaterialLocation.External;
                     importer.animationType = ModelImporterAnimationType.None;
                     importer.importAnimation = false;
                     importer.SaveAndReimport();
@@ -61,11 +64,11 @@ namespace Scarline.Editor
         }
 
         public static bool HasCityMeshes =>
-            LoadGlb(CommercialPath(CommercialBuildings[0])) != null;
+            LoadGlb(CommercialPath(BlockBuildings[0])) != null;
 
         public static string PickCommercial(int seed, bool tallBlock)
         {
-            var list = tallBlock ? Skyscrapers : CommercialBuildings;
+            var list = tallBlock ? Skyscrapers : BlockBuildings;
             return list[Mathf.Abs(seed) % list.Length];
         }
 

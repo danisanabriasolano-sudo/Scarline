@@ -23,7 +23,8 @@ namespace Scarline.Editor
         static void ApplyHeroImportSettings(ModelImporter importer)
         {
             importer.globalScale = 1f;
-            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.materialLocation = ModelImporterMaterialLocation.External;
             importer.SaveAndReimport();
         }
 

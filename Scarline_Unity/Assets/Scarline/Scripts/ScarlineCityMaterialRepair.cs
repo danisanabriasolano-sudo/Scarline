@@ -9,20 +9,43 @@ namespace Scarline
 
         void Awake() => Apply();
 
+        void Start() => Invoke(nameof(Apply), 0.35f);
+
         public void Apply()
         {
             profile ??= Resources.Load<ScarlineCityLookProfile>("ScarlineCityLookProfile");
             if (!profile) return;
 
             foreach (var r in GetComponentsInChildren<Renderer>(true))
-                ApplyToRenderer(r);
+                ApplyToRenderer(r, profile, transform);
+
+            ScarlineTrafficMaterialFix.ApplyCityTraffic(gameObject);
         }
 
-        void ApplyToRenderer(Renderer r)
+        public static void ApplyCity(GameObject cityRoot)
         {
-            if (!r) return;
+            if (!cityRoot) return;
+            var profile = Resources.Load<ScarlineCityLookProfile>("ScarlineCityLookProfile");
+            if (!profile) return;
+
+            foreach (var r in cityRoot.GetComponentsInChildren<Renderer>(true))
+                ApplyToRenderer(r, profile, cityRoot.transform);
+
+            ScarlineTrafficMaterialFix.ApplyCityTraffic(cityRoot);
+        }
+
+        void ApplyToRenderer(Renderer r) => ApplyToRenderer(r, profile, transform);
+
+        public static void ApplyToRenderer(Renderer r, ScarlineCityLookProfile profile, Transform cityRoot)
+        {
+            if (!r || !profile) return;
 
             var n = r.gameObject.name;
+
+            if (IsUnderAncestorNamed(r.transform, cityRoot, "Traffic Vehicle")
+                || IsUnderAncestorNamed(r.transform, cityRoot, "Police Interceptor"))
+                return;
+
             if (n.Contains("Lane") && profile.laneLine)
             {
                 SetMat(r, profile.laneLine);
@@ -47,7 +70,7 @@ namespace Scarline
                 return;
             }
 
-            if ((n.Contains("Avenue") || n.Contains("Highway")) && profile.road)
+            if ((n.Contains("Avenue") || n.Contains("Highway") || n.Contains("Ring Highway")) && profile.road)
             {
                 SetMat(r, profile.road);
                 return;
@@ -65,35 +88,72 @@ namespace Scarline
                 return;
             }
 
-            var root = r.transform;
-            while (root != null && root != transform)
+            if (IsUnderAncestorNamed(r.transform, cityRoot, "Industrial") && profile.kenneyIndustrial)
             {
-                if (root.name.StartsWith("Industrial") && profile.kenneyIndustrial)
-                {
-                    SetMat(r, profile.kenneyIndustrial);
-                    return;
-                }
-
-                if (root.name.StartsWith("Building ") && profile.kenneyCommercial)
-                {
-                    SetMat(r, profile.kenneyCommercial);
-                    return;
-                }
-
-                root = root.parent;
+                SetMat(r, profile.kenneyIndustrial);
+                return;
             }
 
-            if (ScarlineUrpMaterialUtil.IsBroken(r.sharedMaterial))
+            if (IsUnderAncestorNamed(r.transform, cityRoot, "Building ") && profile.kenneyCommercial)
+            {
+                SetMat(r, profile.kenneyCommercial);
+                return;
+            }
+
+            var meshName = n.ToLowerInvariant();
+            if (meshName.Contains("building") || meshName.Contains("skyscraper"))
             {
                 if (profile.kenneyCommercial)
+                {
                     SetMat(r, profile.kenneyCommercial);
+                    return;
+                }
             }
+
+            if (!MaterialHasAlbedo(r.sharedMaterial) || ScarlineUrpMaterialUtil.IsBroken(r.sharedMaterial))
+            {
+                if (profile.kenneyCommercial &&
+                    (meshName.Contains("industrial") || IsUnderAncestorNamed(r.transform, cityRoot, "Industrial")))
+                    SetMat(r, profile.kenneyIndustrial);
+                else if (profile.kenneyCommercial)
+                    SetMat(r, profile.kenneyCommercial);
+                else if (profile.road)
+                    SetMat(r, profile.road);
+            }
+        }
+
+        static bool IsUnderAncestorNamed(Transform t, Transform cityRoot, string nameToken)
+        {
+            while (t != null && t != cityRoot)
+            {
+                if (t.name.StartsWith(nameToken) || t.name.Contains(nameToken))
+                    return true;
+                t = t.parent;
+            }
+
+            return false;
+        }
+
+        static bool MaterialHasAlbedo(Material m)
+        {
+            if (!m || !m.shader) return false;
+            if (!m.HasProperty("_BaseMap")) return m.HasProperty("_MainTex") && m.GetTexture("_MainTex");
+            return m.GetTexture("_BaseMap") != null;
         }
 
         static void SetMat(Renderer r, Material m)
         {
-            r.sharedMaterial = m;
             r.SetPropertyBlock(null);
+            if (r.sharedMaterials.Length <= 1)
+            {
+                r.sharedMaterial = m;
+                return;
+            }
+
+            var mats = r.sharedMaterials;
+            for (var i = 0; i < mats.Length; i++)
+                mats[i] = m;
+            r.sharedMaterials = mats;
         }
     }
 }

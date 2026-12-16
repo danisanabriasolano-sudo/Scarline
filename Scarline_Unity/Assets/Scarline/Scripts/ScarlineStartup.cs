@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
-#if UNITY_URP
 using UnityEngine.Rendering.Universal;
-#endif
 
 namespace Scarline
 {
@@ -71,14 +69,12 @@ namespace Scarline
             cam.nearClipPlane = 0.2f;
             cam.farClipPlane = 1500f;
 
-#if UNITY_URP
             var urp = cam.GetUniversalAdditionalCameraData();
             if (!urp) urp = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             urp.renderPostProcessing = true;
             urp.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
             urp.antialiasingQuality = AntialiasingQuality.High;
             urp.allowHDROutput = false;
-#endif
         }
     }
 }

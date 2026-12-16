@@ -38,8 +38,10 @@ namespace Scarline.Editor
             var lane = ScarlineCityMaterials.LaneLine ?? glass;
             var windowGlow = ScarlineCityMaterials.WindowGlow ?? glass;
             var lampMat = ScarlineCityMaterials.StreetLamp ?? glass;
-            var blue = Mat(new Color(0.08f, 0.27f, 0.75f));
-            var policeMat = ScarlineSurfaceMaterials.Police ?? Mat(new Color(0.035f, 0.055f, 0.09f));
+            ScarlineTrafficMaterials.EnsureAll();
+            var trafficPalette = ScarlineTrafficMaterials.TrafficPalette;
+            var trafficCabin = ScarlineTrafficMaterials.Cabin;
+            var policeMat = ScarlineTrafficMaterials.Police ?? ScarlineSurfaceMaterials.Police;
 
             var presentation = AddCityPresentation(city.transform);
 
@@ -48,13 +50,17 @@ namespace Scarline.Editor
             for (var i = -2; i <= 2; i++)
             {
                 var p = i * 90f;
-                Cube(city.transform, $"North South Avenue {i}", new Vector3(p, 0f, 0f), new Vector3(18f, 0.12f, 520f), road, true);
-                Cube(city.transform, $"East West Avenue {i}", new Vector3(0f, 0f, p), new Vector3(520f, 0.12f, 18f), road, true);
+                const float roadW = 14f;
+                const float walkOff = 9.25f;
+                Cube(city.transform, $"North South Avenue {i}", new Vector3(p, 0f, 0f), new Vector3(roadW, 0.12f, 520f), road, true);
+                Cube(city.transform, $"East West Avenue {i}", new Vector3(0f, 0f, p), new Vector3(520f, 0.12f, roadW), road, true);
                 AddAvenueLaneLines(city.transform, p, lane);
-                Cube(city.transform, $"NS Walk L {i}", new Vector3(p - 11f, 0.12f, 0f), new Vector3(3f, 0.25f, 520f), walk, true);
-                Cube(city.transform, $"NS Walk R {i}", new Vector3(p + 11f, 0.12f, 0f), new Vector3(3f, 0.25f, 520f), walk, true);
-                Cube(city.transform, $"EW Walk L {i}", new Vector3(0f, 0.12f, p - 11f), new Vector3(520f, 0.25f, 3f), walk, true);
-                Cube(city.transform, $"EW Walk R {i}", new Vector3(0f, 0.12f, p + 11f), new Vector3(520f, 0.25f, 3f), walk, true);
+                if (Mathf.Abs(p) <= 90f)
+                    AddRoadDashStripes(city.transform, p, lane);
+                Cube(city.transform, $"NS Walk L {i}", new Vector3(p - walkOff, 0.12f, 0f), new Vector3(2.6f, 0.25f, 520f), walk, true);
+                Cube(city.transform, $"NS Walk R {i}", new Vector3(p + walkOff, 0.12f, 0f), new Vector3(2.6f, 0.25f, 520f), walk, true);
+                Cube(city.transform, $"EW Walk L {i}", new Vector3(0f, 0.12f, p - walkOff), new Vector3(520f, 0.25f, 2.6f), walk, true);
+                Cube(city.transform, $"EW Walk R {i}", new Vector3(0f, 0.12f, p + walkOff), new Vector3(520f, 0.25f, 2.6f), walk, true);
             }
 
             for (var x = -2; x < 2; x++)
@@ -73,8 +79,9 @@ namespace Scarline.Editor
                         var lot = new Vector3(cx + ox, 0f, cz + oz);
                         if (useKenneyMeshes)
                         {
-                            var tall = Mathf.Abs(seed) % 3 == 0;
-                            PlaceKenneyBuilding(city.transform, $"Building {x}_{z}_{b}", seed, tall, lot,
+                        var far = lot.sqrMagnitude > 110f * 110f;
+                        var tall = far && Mathf.Abs(seed) % 6 == 0;
+                        PlaceKenneyBuilding(city.transform, $"Building {x}_{z}_{b}", seed, tall, lot,
                                 seed * 29 % 360);
                         }
                         else
@@ -90,7 +97,10 @@ namespace Scarline.Editor
             }
 
             if (useKenneyMeshes)
+            {
                 PlaceKenneyRingBlocks(city.transform);
+                AddKenneyStreetProps(city.transform, useKenneyMeshes);
+            }
 
             AddStreetLighting(city.transform, lampMat);
 
@@ -120,7 +130,9 @@ namespace Scarline.Editor
             for (var i = 0; i < 8; i++)
             {
                 var pos = pts[i * 2 % 8] + new Vector3(0f, 0f, i % 2 == 0 ? 3f : -3f);
-                var traffic = PlaceholderCar(city.transform, $"Traffic Vehicle {i + 1}", pos, blue);
+                var bodyMat = trafficPalette.Length > 0 ? trafficPalette[i % trafficPalette.Length] : trafficCabin;
+                var traffic = PlaceTrafficVehicle(city.transform, $"Traffic Vehicle {i + 1}", pos, bodyMat,
+                    trafficCabin, i * 47);
                 var ai = traffic.AddComponent<TrafficCar>();
                 ai.route = route;
                 ai.speed = 8f + i % 3 * 1.6f;
@@ -129,9 +141,11 @@ namespace Scarline.Editor
             var directorGo = new GameObject("Police Pursuit Director");
             directorGo.transform.SetParent(city.transform, false);
             var director = directorGo.AddComponent<PolicePursuitDirector>();
-            var cop = PlaceholderCar(city.transform, "Police Interceptor", new Vector3(-28f, 1f, -60f), policeMat);
+            var cop = PlaceTrafficVehicle(city.transform, "Police Interceptor", new Vector3(-28f, 0.85f, -60f),
+                policeMat, trafficCabin, 99);
             var chaser = cop.AddComponent<PoliceChaser>();
             chaser.director = director;
+            chaser.patrolRoute = route;
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.58f, 0.66f, 0.82f);
@@ -185,7 +199,7 @@ namespace Scarline.Editor
                 return;
             }
 
-            var scale = tallBlock ? 3.6f : 3.15f;
+            var scale = tallBlock ? 3.35f : 3.05f;
             PlaceKenneyMesh(parent, label, groundPos, yaw, scale, asset, ScarlineKenneyMaterials.Commercial);
         }
 
@@ -245,30 +259,42 @@ namespace Scarline.Editor
 
             var probeNear = new GameObject("Player Reflection Probe");
             probeNear.transform.SetParent(presentationRoot.transform, false);
-            probeNear.transform.position = new Vector3(0f, 8f, -40f);
+            probeNear.transform.position = new Vector3(-55f, 7f, -42f);
             var near = probeNear.AddComponent<ReflectionProbe>();
-            near.size = new Vector3(120f, 50f, 120f);
+            near.size = new Vector3(96f, 42f, 96f);
             near.resolution = 256;
             near.hdr = true;
             near.boxProjection = true;
             near.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
             near.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+            probeNear.AddComponent<Scarline.ScarlineFollowProbe>();
 
             driver.probes = new[] { probe, near };
 
             var sun = Object.FindAnyObjectByType<Light>();
             if (sun && sun.type == LightType.Directional)
             {
-                sun.intensity = 1.72f;
-                sun.color = new Color(1f, 0.93f, 0.84f);
+                sun.intensity = 1.2f;
+                sun.color = new Color(1f, 0.94f, 0.86f);
                 sun.shadows = LightShadows.Soft;
-                sun.shadowStrength = 0.9f;
+                sun.shadowStrength = 0.86f;
                 sun.shadowBias = 0.05f;
                 sun.shadowNormalBias = 0.28f;
                 RenderSettings.sun = sun;
             }
 
             return probe;
+        }
+
+        static void AddRoadDashStripes(Transform parent, float avenueCoord, Material lane)
+        {
+            for (var t = -280f; t <= 280f; t += 14f)
+            {
+                Cube(parent, $"Dash NS {avenueCoord} {t}", new Vector3(avenueCoord, 0.14f, t),
+                    new Vector3(0.2f, 0.018f, 5.5f), lane, false);
+                Cube(parent, $"Dash EW {avenueCoord} {t}", new Vector3(t, 0.14f, avenueCoord),
+                    new Vector3(5.5f, 0.018f, 0.2f), lane, false);
+            }
         }
 
         static void AddAvenueLaneLines(Transform parent, float avenueCoord, Material lane)
@@ -339,7 +365,70 @@ namespace Scarline.Editor
         public static void WireCityGameplay(GameObject playerCar) =>
             ScarlineCityGameplayWire.Wire(playerCar);
 
-        static GameObject PlaceholderCar(Transform parent, string name, Vector3 pos, Material bodyMat)
+        static GameObject PlaceTrafficVehicle(Transform parent, string name, Vector3 pos, Material bodyMat,
+            Material cabinMat, int seed)
+        {
+            var hero = ScarlineAssetImport.LoadHeroPrefab();
+            if (hero)
+            {
+                var root = new GameObject(name);
+                root.transform.SetParent(parent, false);
+                root.transform.position = pos;
+                root.transform.rotation = Quaternion.Euler(0f, (seed * 37) % 360, 0f);
+
+                var body = (GameObject)PrefabUtility.InstantiatePrefab(hero, root.transform);
+                body.name = "Body";
+                body.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                body.transform.localPosition = Vector3.zero;
+                var s = 0.86f + (seed % 5) * 0.02f;
+                body.transform.localScale = Vector3.one * s;
+
+                Scarline.ScarlineTrafficMaterialFix.ApplyTrafficCar(root, bodyMat, cabinMat);
+                RemoveTrafficPhysics(body);
+                return root;
+            }
+
+            return PlaceholderCar(parent, name, pos, bodyMat, cabinMat);
+        }
+
+        static void RemoveTrafficPhysics(GameObject body)
+        {
+            foreach (var rb in body.GetComponentsInChildren<Rigidbody>(true))
+                Object.DestroyImmediate(rb);
+            foreach (var col in body.GetComponentsInChildren<Collider>(true))
+                Object.DestroyImmediate(col);
+        }
+
+        static void AddKenneyStreetProps(Transform city, bool enabled)
+        {
+            if (!enabled) return;
+
+            var root = new GameObject("Street Props");
+            root.transform.SetParent(city, false);
+            var props = new[]
+            {
+                "detail-awning", "detail-parasol-a", "detail-overhang", "detail-awning-wide", "detail-parasol-b"
+            };
+
+            var i = 0;
+            foreach (var x in new[] { -135f, -45f, 45f, 135f })
+            {
+                foreach (var z in new[] { -95f, -5f, 85f })
+                {
+                    var file = props[i % props.Length];
+                    var asset = ScarlineKenneyCityImport.LoadCommercial(file);
+                    if (asset)
+                    {
+                        PlaceKenneyMesh(root.transform, $"Prop {i}", new Vector3(x + 10f, 0f, z + 10f),
+                            i * 23, 2.4f, asset, ScarlineKenneyMaterials.Commercial);
+                    }
+
+                    i++;
+                }
+            }
+        }
+
+        static GameObject PlaceholderCar(Transform parent, string name, Vector3 pos, Material bodyMat, Material cabinMat)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -350,7 +439,7 @@ namespace Scarline.Editor
             body.transform.localPosition = new Vector3(0f, 0.55f, 0f);
             body.transform.localScale = new Vector3(2.1f, 0.75f, 4.2f);
 
-            var cabin = PrimitiveCube("Cabin", Mat(new Color(0.08f, 0.14f, 0.18f)), false);
+            var cabin = PrimitiveCube("Cabin", cabinMat ?? bodyMat, false);
             cabin.transform.SetParent(root.transform, false);
             cabin.transform.localPosition = new Vector3(0f, 1.12f, -0.15f);
             cabin.transform.localScale = new Vector3(1.55f, 0.65f, 1.9f);

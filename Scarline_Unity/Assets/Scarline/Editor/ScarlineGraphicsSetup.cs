@@ -14,14 +14,15 @@ namespace Scarline.Editor
         const string UrpAssetPath = SettingsDir + "/URP-Scarline-HighFidelity.asset";
         const string RendererPath = SettingsDir + "/URP-Scarline-ForwardRenderer.asset";
         const string VolumeProfilePath = SettingsDir + "/Scarline-VolumeProfile.asset";
-        const string SsaoFeaturePath = SettingsDir + "/Scarline-SSAO.asset";
         const string PostProcessDataPackagePath =
             "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
+        const bool EnableSsaoRendererFeature = true;
 
         [MenuItem("Scarline/Apply PS5 Presentation (All)")]
         public static void ApplyPs5Presentation()
         {
             ScarlineHdriSetup.Ensure();
+            ScarlineCinematicMaterials.ApplySurfacePolish();
             ScarlineCityLookSetup.EnsureProfile();
             ApplyHighFidelity(forceRebuildVolume: true);
             ScarlineSceneFactory.RefreshMainRaceScene();
@@ -41,6 +42,8 @@ namespace Scarline.Editor
             if (!AssetDatabase.IsValidFolder(SettingsDir))
                 AssetDatabase.CreateFolder("Assets/Scarline", "Settings");
 
+            EnsureUrpGlobalSettings();
+
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
             if (!renderer)
             {
@@ -49,7 +52,8 @@ namespace Scarline.Editor
                 AssetDatabase.CreateAsset(renderer, RendererPath);
             }
 
-            renderer.renderingMode = RenderingMode.ForwardPlus;
+            renderer.renderingMode = RenderingMode.Forward;
+            RepairPipelineResources(renderer);
             PruneNullRendererFeatures(renderer);
             WireRendererPostAndSsao(renderer);
 
@@ -63,7 +67,7 @@ namespace Scarline.Editor
 
             AssignRendererList(urp, renderer);
             urp.supportsHDR = true;
-            urp.msaaSampleCount = (int)MsaaQuality._4x;
+            urp.msaaSampleCount = (int)MsaaQuality._2x;
             urp.renderScale = 1f;
             urp.shadowDistance = 180f;
             urp.mainLightShadowmapResolution = 4096;
@@ -76,7 +80,7 @@ namespace Scarline.Editor
             QualitySettings.renderPipeline = urp;
             var ultra = QualitySettings.names.Length - 1;
             QualitySettings.SetQualityLevel(ultra, true);
-            QualitySettings.antiAliasing = 4;
+            QualitySettings.antiAliasing = 2;
             QualitySettings.shadowResolution = UnityEngine.ShadowResolution.VeryHigh;
             QualitySettings.shadowDistance = 180f;
 
@@ -86,12 +90,36 @@ namespace Scarline.Editor
             else
                 ScarlineCityMaterials.EnsureSkyboxOnly();
 
+            RepairPipelineResources(urp);
             EditorUtility.SetDirty(urp);
             EditorUtility.SetDirty(renderer);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("Scarline: URP High Fidelity (post + SSAO + volumen) aplicado.");
+            Debug.Log("Scarline: URP High Fidelity (post + volumen) aplicado.");
+        }
+
+        static void EnsureUrpGlobalSettings()
+        {
+            const string globalSettingsPath = "Assets/UniversalRenderPipelineGlobalSettings.asset";
+            var globals = AssetDatabase.LoadAssetAtPath<RenderPipelineGlobalSettings>(globalSettingsPath);
+            if (!globals)
+            {
+                Debug.LogWarning("Scarline: falta Assets/UniversalRenderPipelineGlobalSettings.asset.");
+                return;
+            }
+
+            globals.Initialize();
+            EditorGraphicsSettings.SetRenderPipelineGlobalSettingsAsset<UniversalRenderPipeline>(globals);
+            EditorGraphicsSettings.PopulateRenderPipelineGraphicsSettings(globals);
+            RepairPipelineResources(globals);
+            EditorUtility.SetDirty(globals);
+        }
+
+        static void RepairPipelineResources(Object target)
+        {
+            if (!target) return;
+            ResourceReloader.ReloadAllNullIn(target, UniversalRenderPipelineAsset.packagePath);
         }
 
         static void ConfigureUrpAsset(UniversalRenderPipelineAsset urp)
@@ -116,8 +144,22 @@ namespace Scarline.Editor
             else
                 Debug.LogWarning("Scarline: no se encontró PostProcessData del paquete URP; el bloom/ACES no funcionará en build.");
 
-            PruneNullRendererFeatures(renderer);
-            EnsureSsaoFeature(renderer);
+            ClearRendererFeatures(renderer);
+            if (EnableSsaoRendererFeature)
+                EnsureSsaoFeature(renderer);
+            else
+                PruneNullRendererFeatures(renderer);
+        }
+
+        static void ClearRendererFeatures(UniversalRendererData renderer)
+        {
+            if (!renderer) return;
+
+            var rendererSo = new SerializedObject(renderer);
+            rendererSo.FindProperty("m_RendererFeatures")?.ClearArray();
+            rendererSo.FindProperty("m_RendererFeatureMap")?.ClearArray();
+            rendererSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(renderer);
         }
 
         static void PruneNullRendererFeatures(UniversalRendererData renderer)
@@ -147,21 +189,22 @@ namespace Scarline.Editor
 
         static void EnsureSsaoFeature(UniversalRendererData renderer)
         {
-            var ssao = AssetDatabase.LoadAssetAtPath<ScreenSpaceAmbientOcclusion>(SsaoFeaturePath);
+            const string ssaoFeaturePath = SettingsDir + "/Scarline-SSAO.asset";
+            var ssao = AssetDatabase.LoadAssetAtPath<ScreenSpaceAmbientOcclusion>(ssaoFeaturePath);
             if (!ssao)
             {
                 ssao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
                 ssao.name = "Scarline_SSAO";
-                AssetDatabase.CreateAsset(ssao, SsaoFeaturePath);
+                AssetDatabase.CreateAsset(ssao, ssaoFeaturePath);
             }
 
             var ssaoSo = new SerializedObject(ssao);
             var settings = ssaoSo.FindProperty("m_Settings");
             if (settings != null)
             {
-                settings.FindPropertyRelative("Intensity").floatValue = 0.42f;
-                settings.FindPropertyRelative("Radius").floatValue = 0.28f;
-                settings.FindPropertyRelative("DirectLightingStrength").floatValue = 0.55f;
+                settings.FindPropertyRelative("Intensity").floatValue = 0.32f;
+                settings.FindPropertyRelative("Radius").floatValue = 0.22f;
+                settings.FindPropertyRelative("DirectLightingStrength").floatValue = 0.48f;
             }
 
             ssaoSo.ApplyModifiedPropertiesWithoutUndo();
@@ -212,23 +255,25 @@ namespace Scarline.Editor
         static void ConfigurePs5Volume(VolumeProfile profile, bool saveAsset)
         {
             var bloom = VolumeProfileFactory.CreateVolumeComponent<Bloom>(profile, true, false);
-            bloom.intensity.Override(0.42f);
-            bloom.threshold.Override(0.85f);
-            bloom.scatter.Override(0.72f);
+            bloom.intensity.Override(0.26f);
+            bloom.threshold.Override(1.02f);
+            bloom.scatter.Override(0.68f);
             bloom.highQualityFiltering.Override(true);
 
             var color = VolumeProfileFactory.CreateVolumeComponent<ColorAdjustments>(profile, true, false);
-            color.postExposure.Override(0.28f);
-            color.contrast.Override(18f);
-            color.saturation.Override(26f);
-            color.colorFilter.Override(new Color(1f, 0.97f, 0.92f));
+            color.postExposure.Override(0.04f);
+            color.contrast.Override(14f);
+            color.saturation.Override(18f);
+            color.colorFilter.Override(new Color(0.98f, 0.98f, 1f));
 
             var vignette = VolumeProfileFactory.CreateVolumeComponent<Vignette>(profile, true, false);
-            vignette.intensity.Override(0.2f);
-            vignette.smoothness.Override(0.48f);
+            vignette.intensity.Override(0.14f);
+            vignette.smoothness.Override(0.45f);
 
             var tonemap = VolumeProfileFactory.CreateVolumeComponent<Tonemapping>(profile, true, false);
             tonemap.mode.Override(TonemappingMode.ACES);
+            tonemap.detectBrightnessLimits.Override(false);
+            tonemap.detectPaperWhite.Override(false);
 
             var lift = VolumeProfileFactory.CreateVolumeComponent<LiftGammaGain>(profile, true, false);
             lift.lift.Override(new Vector4(1f, 1f, 1.02f, -0.02f));

@@ -22,3 +22,16 @@ MonoBehaviour:
   streetLamp: {fileID: 2100000, guid: 851d2d49f76c44947b3317e127acf838, type: 2}
   windowGlow: {fileID: 2100000, guid: 475a662bc471aa947ae11e5e24bdfde7, type: 2}
   heroVehicle: {fileID: 2100000, guid: efd086fb4fc51954b823400067a73809, type: 2}
+  heroVehicleGlass: {fileID: 2100000, guid: a7f3e2c18d4b5f6479a0e1c2d3b4a5f6, type: 2}
+  trafficBody: {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f1, type: 2}
+  trafficCabin: {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f4, type: 2}
+  trafficPolice: {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f5, type: 2}
+  trafficBodies:
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f1, type: 2}
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f2, type: 2}
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f3, type: 2}
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f1, type: 2}
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f2, type: 2}
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f3, type: 2}
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f1, type: 2}
+  - {fileID: 2100000, guid: f3a91c2e4b5d6e7f8091a2b3c4d5e6f3, type: 2}

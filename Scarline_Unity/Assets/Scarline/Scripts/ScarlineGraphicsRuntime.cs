@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
-#if UNITY_URP
 using UnityEngine.Rendering.Universal;
-#endif
 
 namespace Scarline
 {
@@ -22,31 +20,40 @@ namespace Scarline
             if (ultra >= 0) QualitySettings.SetQualityLevel(ultra, true);
 
             QualitySettings.vSyncCount = 1;
-            QualitySettings.antiAliasing = 4;
-            QualitySettings.shadowDistance = 180f;
+            QualitySettings.antiAliasing = Application.isEditor ? 4 : 2;
+            QualitySettings.shadowDistance = 140f;
             Application.targetFrameRate = 120;
 
             if (RenderSettings.skybox)
                 RenderSettings.ambientMode = AmbientMode.Skybox;
 
-#if UNITY_URP
             foreach (var cam in FindObjectsByType<Camera>(FindObjectsSortMode.None))
             {
                 if (!cam) continue;
+#if UNITY_EDITOR
                 cam.allowHDR = true;
                 cam.allowMSAA = true;
+#else
+                cam.allowHDR = false;
+                cam.allowMSAA = true;
+#endif
                 var data = cam.GetUniversalAdditionalCameraData();
                 if (data)
                 {
+#if UNITY_EDITOR
                     data.renderPostProcessing = true;
                     data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
                     data.antialiasingQuality = AntialiasingQuality.High;
+#else
+                    data.renderPostProcessing = true;
+                    data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+                    data.antialiasingQuality = AntialiasingQuality.High;
+#endif
                     data.allowHDROutput = false;
                 }
 
                 ScarlineStartup.MakeCameraBuildSafe(cam);
             }
-#endif
         }
     }
 }

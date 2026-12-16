@@ -10,6 +10,7 @@ namespace Scarline.Editor
         public const string CommercialPath = Dir + "/M_Kenney_Commercial.mat";
         public const string IndustrialPath = Dir + "/M_Kenney_Industrial.mat";
         public const string HeroVehiclePath = Dir + "/M_Hero_Vehicle.mat";
+        public const string HeroVehicleGlassPath = Dir + "/M_Hero_Vehicle_Glass.mat";
 
         const string CommercialTex =
             "Assets/ExternalAssets/CityKenney/commercial/Models/GLB format/Textures/colormap.png";
@@ -38,11 +39,17 @@ namespace Scarline.Editor
             SaveKenney(CommercialPath, lit, CommercialTex, new Color(0.98f, 0.98f, 1f), 0.34f, 0.06f);
             SaveKenney(IndustrialPath, lit, IndustrialTex, new Color(0.95f, 0.95f, 0.95f), 0.28f, 0.12f);
 
-            var hero = LoadOrCreate(HeroVehiclePath, lit);
-            hero.SetColor("_BaseColor", new Color(0.12f, 0.16f, 0.22f));
-            hero.SetFloat("_Smoothness", 0.82f);
-            hero.SetFloat("_Metallic", 0.72f);
-            EditorUtility.SetDirty(hero);
+            ScarlineHeroVehicleMaterials.Ensure();
+
+            var glass = LoadOrCreate(HeroVehicleGlassPath, lit);
+            glass.SetFloat("_Surface", 1f);
+            glass.SetFloat("_Blend", 0f);
+            glass.SetFloat("_AlphaClip", 0f);
+            glass.SetColor("_BaseColor", new Color(0.75f, 0.82f, 0.9f, 0.42f));
+            glass.SetFloat("_Smoothness", 0.92f);
+            glass.SetFloat("_Metallic", 0.15f);
+            glass.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(glass);
 
             AssetDatabase.SaveAssets();
         }
@@ -92,6 +99,8 @@ namespace Scarline.Editor
         public static Material Commercial => AssetDatabase.LoadAssetAtPath<Material>(CommercialPath);
         public static Material Industrial => AssetDatabase.LoadAssetAtPath<Material>(IndustrialPath);
         public static Material HeroVehicle => AssetDatabase.LoadAssetAtPath<Material>(HeroVehiclePath);
+
+        public static Material HeroVehicleGlass => AssetDatabase.LoadAssetAtPath<Material>(HeroVehicleGlassPath);
     }
 }
 #endif

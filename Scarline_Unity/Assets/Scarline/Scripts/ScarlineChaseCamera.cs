@@ -6,11 +6,13 @@ namespace Scarline
     public class ScarlineChaseCamera : MonoBehaviour
     {
         public Transform target;
-        public Vector3 offset = new Vector3(0f, 3.2f, -14f);
-        public float followSmooth = 8f;
-        public float lookSmooth = 10f;
-        public float fovBase = 62f;
-        public float fovMaxBoost = 8f;
+        public Vector3 offset = new Vector3(0f, 3.4f, -12.5f);
+        public float followSmooth = 9f;
+        public float lookSmooth = 11f;
+        public float fovBase = 58f;
+        public float fovMaxBoost = 10f;
+        public float collisionRadius = 0.35f;
+        public LayerMask collisionMask = ~0;
 
         Camera cam;
         Rigidbody targetBody;
@@ -43,6 +45,7 @@ namespace Scarline
 
             var rot = Quaternion.Euler(0f, target.eulerAngles.y, 0f);
             var desired = target.position + rot * offset;
+            desired = ResolveCollision(target.position + Vector3.up * 1.1f, desired);
             transform.position = Vector3.Lerp(transform.position, desired, 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
 
             var lookAt = target.position + Vector3.up * 1.2f;
@@ -65,6 +68,17 @@ namespace Scarline
         {
             target = t;
             targetBody = t ? t.GetComponent<Rigidbody>() : null;
+        }
+
+        Vector3 ResolveCollision(Vector3 pivot, Vector3 desired)
+        {
+            var delta = desired - pivot;
+            var dist = delta.magnitude;
+            if (dist < 0.01f) return desired;
+            if (Physics.SphereCast(pivot, collisionRadius, delta.normalized, out var hit, dist, collisionMask,
+                    QueryTriggerInteraction.Ignore))
+                return pivot + delta.normalized * Mathf.Max(1.2f, hit.distance - collisionRadius * 0.5f);
+            return desired;
         }
     }
 }

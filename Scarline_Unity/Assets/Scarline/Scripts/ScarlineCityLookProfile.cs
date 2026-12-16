@@ -15,5 +15,10 @@ namespace Scarline
         public Material streetLamp;
         public Material windowGlow;
         public Material heroVehicle;
+        public Material heroVehicleGlass;
+        public Material trafficBody;
+        public Material trafficCabin;
+        public Material trafficPolice;
+        public Material[] trafficBodies;
     }
 }

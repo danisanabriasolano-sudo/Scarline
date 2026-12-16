@@ -37,7 +37,7 @@ namespace Scarline.Editor
             }
 
             SaveTiled(GroundPath, lit, new Color(0.22f, 0.26f, 0.24f), albedo, normal, 0.18f, 0.02f, 48f);
-            SaveTiled(RoadPath, lit, Color.white, albedo, normal, 0.38f, 0.1f, new Vector2(6f, 32f));
+            SaveTiled(RoadPath, lit, Color.white, albedo, normal, 0.52f, 0.14f, new Vector2(6f, 32f));
             SaveTiled(WalkPath, lit, new Color(0.72f, 0.73f, 0.71f), albedo, normal, 0.28f, 0f, 12f);
             SaveTiled(FacadeAPath, lit, new Color(0.62f, 0.68f, 0.74f), albedo, normal, 0.55f, 0.12f, new Vector2(2.5f, 8f));
             SaveTiled(FacadeBPath, lit, new Color(0.78f, 0.65f, 0.52f), albedo, normal, 0.48f, 0.08f, new Vector2(2.2f, 7f));

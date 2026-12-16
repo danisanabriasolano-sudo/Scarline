@@ -6,5 +6,5 @@ if exist "%EXE%" (
   start "" "Scarline.exe"
   exit /b 0
 )
-echo No existe el build. Ejecuta Tools\Build-Unity-Player.ps1 o Scarline -^> Build Windows Player en Unity.
+echo No existe el build. Ejecuta Build-Scarline-Unity.bat en la raiz del repo (o Scarline -^> Build Windows Player en Unity).
 pause

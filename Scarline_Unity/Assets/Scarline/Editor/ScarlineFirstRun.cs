@@ -84,8 +84,19 @@ namespace Scarline.Editor
             var player = GameObject.Find("PlayerCar");
             ScarlineCityGenerator.WireCityGameplay(player);
 
+            ScarlineV2Integration.EnsureV2BootstrapInScene();
+
+            var police = Object.FindFirstObjectByType<Scarline.Police.PoliceChaser>();
+            var routeRoot = GameObject.Find("TrafficRoute");
+            if (police && routeRoot)
+            {
+                police.patrolRoute = new Transform[routeRoot.transform.childCount];
+                for (var i = 0; i < police.patrolRoute.Length; i++)
+                    police.patrolRoute[i] = routeRoot.transform.GetChild(i);
+            }
+
             EditorSceneManager.SaveOpenScenes();
-            Debug.Log("Scarline: MainRace + ciudad Full ZIP. Pulsa Play.");
+            Debug.Log("Scarline: MainRace + ciudad Kenney + SCARLINE V2 gameplay.");
         }
 
         static Scarline.ScarlineRaceBootstrap SetBootstrapInOpenScene()

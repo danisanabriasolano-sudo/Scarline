@@ -7,7 +7,17 @@ namespace Scarline
     {
         public ReflectionProbe[] probes;
 
-        void Start()
+        void Awake() => RenderAllProbes();
+
+        void Start() => RenderAllProbes();
+
+        void Update()
+        {
+            if (Time.frameCount % 900 != 0) return;
+            RenderAllProbes();
+        }
+
+        public void RenderAllProbes()
         {
             if (probes == null || probes.Length == 0)
                 probes = GetComponentsInChildren<ReflectionProbe>(true);

@@ -22,8 +22,9 @@ namespace Scarline
         void Start()
         {
             EnsureLighting();
+            if (!GameObject.Find(ScarlineWorldNames.CityRoot))
+                ScarlineRaceWorldBuilder.BuildWorld(this, playMode: true);
             RepairCityMaterials();
-            ScarlineRaceWorldBuilder.BuildWorld(this, playMode: true);
             ApplySceneLighting();
 
             var car = ScarlinePlayerLocator.FindPlayerCar();
@@ -48,7 +49,7 @@ namespace Scarline
             var dir = FindFirstObjectByType<Light>();
             if (dir && dir.type == LightType.Directional)
             {
-                dir.intensity = 1.45f;
+                dir.intensity = 1.08f;
                 dir.color = new Color(1f, 0.95f, 0.88f);
                 dir.shadows = LightShadows.Soft;
                 RenderSettings.sun = dir;
@@ -79,18 +80,15 @@ namespace Scarline
                 if (sky) RenderSettings.skybox = sky;
             }
 
-            if (RenderSettings.skybox)
-                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-
             RenderSettings.sun ??= CreateSun();
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.62f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.32f, 0.34f, 0.36f);
-            RenderSettings.ambientGroundColor = new Color(0.08f, 0.1f, 0.09f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+            RenderSettings.ambientIntensity = 1.06f;
+            RenderSettings.reflectionIntensity = 0.92f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.0018f;
-            RenderSettings.fogColor = new Color(0.58f, 0.68f, 0.82f);
+            RenderSettings.fogDensity = 0.00142f;
+            RenderSettings.fogColor = new Color(0.54f, 0.64f, 0.78f);
+            ScarlineCinematicLook.Apply();
         }
 
         Light CreateSun()
@@ -103,7 +101,7 @@ namespace Scarline
             var light = go.AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = new Color(1f, 0.96f, 0.88f);
-            light.intensity = 1.35f;
+            light.intensity = 1.08f;
             light.shadows = LightShadows.Soft;
             go.transform.rotation = Quaternion.Euler(42f, -58f, 0f);
             return light;
