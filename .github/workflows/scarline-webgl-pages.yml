@@ -1,0 +1,33 @@
+name: Scarline WebGL Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: scarline-gh-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require prebuilt WebGL
+        run: |
+          if [ ! -f Scarline_Unity/Builds/WebGL/index.html ]; then
+            echo "Falta el build. En Windows: Build-Scarline-WebGL.bat y vuelve a lanzar este workflow."
+            exit 1
+          fi
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./Scarline_Unity/Builds/WebGL
+          publish_branch: gh-pages

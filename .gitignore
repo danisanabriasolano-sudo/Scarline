@@ -8,6 +8,9 @@ Scarline_UE5/DerivedDataCache/
 Scarline_UE5/.vs/
 Scarline_UE5/**/.vs/
 
+# Unity player builds (generar localmente; publicar vía gh-pages / itch)
+Scarline_Unity/Builds/
+
 # Archives (regenerar o descargar por separado)
 *.zip
 
