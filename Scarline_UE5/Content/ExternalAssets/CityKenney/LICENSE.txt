@@ -1,0 +1,4 @@
+Kenney City Kit (Commercial + Industrial)
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://kenney.nl/assets (City Kit Commercial 2.1, City Kit Industrial 2.0)
+Downloaded via OpenGameArt.org mirrors for Scarline Unity project.

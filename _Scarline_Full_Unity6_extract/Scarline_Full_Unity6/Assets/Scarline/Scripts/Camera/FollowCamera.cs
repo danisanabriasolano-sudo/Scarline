@@ -1,0 +1,2 @@
+using UnityEngine;
+namespace Scarline.CameraSystem { public class FollowCamera:MonoBehaviour { public Transform target; public Vector3 offset=new Vector3(0,5.2f,-9.5f); public float sharpness=7f,lookAhead=6f; void LateUpdate(){ if(!target)return; float t=1-Mathf.Exp(-sharpness*Time.deltaTime); transform.position=Vector3.Lerp(transform.position,target.TransformPoint(offset),t); Vector3 look=target.position+target.forward*lookAhead+Vector3.up*1.2f; transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(look-transform.position),t); } } }

@@ -1,0 +1,2 @@
+using UnityEngine;
+namespace Scarline.Traffic { public class TrafficCar:MonoBehaviour { public Transform[] route; public float speed=9f,turnSpeed=5f; int index; void Update(){ if(route==null||route.Length==0)return; Transform p=route[index]; Vector3 d=p.position-transform.position; d.y=0; if(d.magnitude<3f){index=(index+1)%route.Length;return;} transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(d.normalized),turnSpeed*Time.deltaTime); transform.position+=transform.forward*speed*Time.deltaTime; } } }

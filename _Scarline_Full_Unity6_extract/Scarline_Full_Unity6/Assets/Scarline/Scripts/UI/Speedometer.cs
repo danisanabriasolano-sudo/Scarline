@@ -1,0 +1,2 @@
+using UnityEngine;
+namespace Scarline.UI { public class Speedometer:MonoBehaviour { public Rigidbody targetBody; GUIStyle style; void OnGUI(){if(!targetBody)return;if(style==null){style=new GUIStyle(GUI.skin.label);style.fontSize=25;style.fontStyle=FontStyle.Bold;style.normal.textColor=Color.white;}int kmh=Mathf.RoundToInt(targetBody.velocity.magnitude*3.6f);GUI.Label(new Rect(22,Screen.height-72,300,42),kmh+" KM/H",style);GUI.Label(new Rect(22,Screen.height-38,600,28),"WASD / FLECHAS · ESPACIO FRENO · SHIFT NITRO",style);} } }

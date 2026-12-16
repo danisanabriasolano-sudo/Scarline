@@ -1,0 +1,13 @@
+---
+description: Core development rules for SCARLINE Unity project
+globs: ["Assets/SCARLINE/**/*.cs", "Assets/SCARLINE/**/*.unity", "Assets/SCARLINE/**/*.prefab"]
+alwaysApply: true
+---
+- This is a Unity 6 C# project using URP. Do not migrate engines.
+- Use only free assets with verified licenses.
+- Do not redistribute third-party assets unless their license permits it.
+- Keep gameplay systems modular, documented and platform-aware.
+- Do not claim builds or tests succeeded unless actually run.
+- Prefer serialized references and object pooling; avoid per-frame scene searches and allocations.
+- Keep PC keyboard/gamepad input working while adding mobile touch controls.
+- Update KNOWN_ISSUES.md when limitations are discovered.

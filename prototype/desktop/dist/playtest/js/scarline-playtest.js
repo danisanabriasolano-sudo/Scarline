@@ -889,7 +889,7 @@ function addCircuitLife(centerline, width) {
   const start = centerline[0];
   const next = centerline[3];
   const sy = Math.atan2(next.x - start.x, next.z - start.z);
-  pitBuilding(start.x - Math.cos(sy) * 18, start.z + Math.sin(sy) * 18, sy);
+  pitBuilding(start.x + Math.cos(sy) * 42, start.z - Math.sin(sy) * 42, sy + Math.PI);
   if (activeCircuitId === "scarline_gp") {
     grandstandAt(-32, 18, -0.35, 7, 5, 24);
     grandstandAt(38, -22, 1.2, 6, 4, 18);
@@ -1727,8 +1727,8 @@ function frame(now) {
   updateLaps(player);
   allCars().forEach(syncMesh);
 
-  const camDist = 15;
-  const camH = 7.5;
+  const camDist = 20;
+  const camH = 8.4;
   const cx = player.x - Math.sin(player.yaw) * camDist;
   const cz = player.z - Math.cos(player.yaw) * camDist;
   const shake=(player.impactShake||0);
