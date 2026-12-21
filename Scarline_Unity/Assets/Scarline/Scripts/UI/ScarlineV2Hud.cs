@@ -29,7 +29,7 @@ namespace Scarline.UI
             wantedStyle.normal.textColor = new Color(1f, 0.85f, 0.35f);
 
             var stars = new string('★', director.WantedLevel);
-            GUI.Label(new Rect(Screen.width - 220, 18, 200, 32), $"WANTED {stars}", wantedStyle);
+            GUI.Label(new Rect(Screen.width - 220f, 12f, 200f, Screen.height * 0.08f), $"WANTED {stars}", wantedStyle);
         }
     }
 }

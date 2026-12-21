@@ -16,9 +16,13 @@ namespace Scarline.UI
             labelStyle ??= MakeStyle(25, FontStyle.Bold);
             hintStyle ??= MakeStyle(16, FontStyle.Normal);
 
+            var hudTop = Screen.height * 0.85f;
+            var hudHeight = Screen.height * 0.15f;
+            var padding = 14f;
+
             var kmh = Mathf.RoundToInt(targetBody.linearVelocity.magnitude * 3.6f);
-            GUI.Label(new Rect(22, Screen.height - 72, 320, 42), $"{kmh} KM/H", labelStyle);
-            GUI.Label(new Rect(22, Screen.height - 38, 720, 28),
+            GUI.Label(new Rect(padding, hudTop + 8f, 320f, hudHeight * 0.42f), $"{kmh} KM/H", labelStyle);
+            GUI.Label(new Rect(padding, hudTop + hudHeight * 0.48f, Screen.width * 0.75f, hudHeight * 0.4f),
                 "WASD / FLECHAS · ESPACIO FRENO · SHIFT NITRO · Q/E CLIMA", hintStyle);
         }
 

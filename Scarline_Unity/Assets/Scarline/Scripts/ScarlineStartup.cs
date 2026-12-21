@@ -18,11 +18,11 @@ namespace Scarline
         static void EnsureSkybox()
         {
             if (RenderSettings.skybox) return;
-            var sky = Resources.Load<Material>("Skybox");
+            var sky = Resources.Load<Material>("SkyboxCity") ?? Resources.Load<Material>("Skybox");
             if (sky)
             {
                 RenderSettings.skybox = sky;
-                RenderSettings.ambientMode = AmbientMode.Skybox;
+                RenderSettings.ambientMode = AmbientMode.Trilight;
             }
         }
 

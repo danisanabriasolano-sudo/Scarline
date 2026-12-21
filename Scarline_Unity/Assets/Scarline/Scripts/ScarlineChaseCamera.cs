@@ -6,7 +6,7 @@ namespace Scarline
     public class ScarlineChaseCamera : MonoBehaviour
     {
         public Transform target;
-        public Vector3 offset = new Vector3(0f, 3.4f, -12.5f);
+        public Vector3 offset = new Vector3(0f, 4.8f, -11.5f);
         public float followSmooth = 9f;
         public float lookSmooth = 11f;
         public float fovBase = 58f;
@@ -15,7 +15,7 @@ namespace Scarline
         public LayerMask collisionMask = ~0;
         public float minHeightAboveGround = 1.25f;
         public float groundProbeHeight = 12f;
-        public float maxDownPitchDegrees = 26f;
+        public float maxDownPitchDegrees = 18f;
 
         Camera cam;
         Rigidbody targetBody;

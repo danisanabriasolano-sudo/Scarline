@@ -76,7 +76,7 @@ namespace Scarline
         {
             if (!RenderSettings.skybox)
             {
-                var sky = Resources.Load<Material>("Skybox");
+                var sky = Resources.Load<Material>("SkyboxCity") ?? Resources.Load<Material>("Skybox");
                 if (sky) RenderSettings.skybox = sky;
             }
 

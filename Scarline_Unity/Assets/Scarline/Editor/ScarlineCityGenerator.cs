@@ -156,10 +156,11 @@ namespace Scarline.Editor
             RenderSettings.fogColor = new Color(0.58f, 0.68f, 0.82f);
             RenderSettings.fogDensity = 0.0016f;
 
-            var hdri = ScarlineHdriSetup.HdriSkybox;
-            if (hdri) RenderSettings.skybox = hdri;
-            else if (ScarlineCityMaterials.Skybox) RenderSettings.skybox = ScarlineCityMaterials.Skybox;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+            if (ScarlineCityMaterials.Skybox) RenderSettings.skybox = ScarlineCityMaterials.Skybox;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.50f, 0.52f, 0.46f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.32f, 0.28f);
             RenderSettings.ambientIntensity = 1.12f;
 
             if (presentation) presentation.RenderProbe();

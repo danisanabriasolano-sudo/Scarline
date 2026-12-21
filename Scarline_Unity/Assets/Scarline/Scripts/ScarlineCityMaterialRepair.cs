@@ -79,7 +79,7 @@ namespace Scarline
 
             if ((n == "City Ground" || n.EndsWith(" Ground") || n == "Ground") && profile.ground)
             {
-                SetMat(r, profile.ground);
+                SetMat(r, EnsureReadableGround(profile.ground));
                 return;
             }
 
@@ -117,8 +117,10 @@ namespace Scarline
                 }
             }
 
-            var broken = !MaterialHasAlbedo(r.sharedMaterial) || ScarlineUrpMaterialUtil.IsBroken(r.sharedMaterial);
-            if (broken || ScarlineUrpMaterialUtil.NeedsWebGlFallback(r.sharedMaterial))
+            var broken = !r.sharedMaterial || !r.sharedMaterial.shader
+                || ScarlineUrpMaterialUtil.IsBroken(r.sharedMaterial)
+                || ScarlineUrpMaterialUtil.NeedsWebGlFallback(r.sharedMaterial);
+            if (broken)
             {
                 if (IsUnderAncestorNamed(r.transform, cityRoot, "Industrial") && profile.kenneyIndustrial)
                     SetMat(r, profile.kenneyIndustrial);
@@ -130,6 +132,34 @@ namespace Scarline
                 else if (profile.road)
                     SetMat(r, profile.road);
             }
+        }
+
+        static Material readableGround;
+
+        static Material EnsureReadableGround(Material source)
+        {
+            if (source && source.shader && source.shader.name.Contains("Universal Render Pipeline/Lit"))
+            {
+                var tint = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : Color.gray;
+                if (tint.grayscale >= 0.32f && source.GetTexture("_BaseMap") == null)
+                    return source;
+            }
+
+            if (readableGround)
+                return readableGround;
+
+            var shader = Shader.Find("Universal Render Pipeline/Lit")
+                         ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+            if (!shader)
+                return source;
+
+            readableGround = new Material(shader) { name = "ScarlineReadableGround" };
+            readableGround.SetColor("_BaseColor", new Color(0.36f, 0.44f, 0.32f));
+            if (readableGround.HasProperty("_Smoothness"))
+                readableGround.SetFloat("_Smoothness", 0.16f);
+            if (readableGround.HasProperty("_Metallic"))
+                readableGround.SetFloat("_Metallic", 0.02f);
+            return readableGround;
         }
 
         static bool IsUnderAncestorNamed(Transform t, Transform cityRoot, string nameToken)

@@ -53,24 +53,23 @@ namespace Scarline.Editor
             mat.SetFloat("_Rotation", 118f);
             mat.SetColor("_Tint", new Color(0.92f, 0.95f, 1f));
             EditorUtility.SetDirty(mat);
-            RenderSettings.skybox = mat;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-            RenderSettings.ambientIntensity = 1.06f;
-            SyncResourcesSkybox(mat);
+            SyncResourcesSkyboxToDaylight();
             AssetDatabase.SaveAssets();
         }
 
-        static void SyncResourcesSkybox(Material hdriSky)
+        static void SyncResourcesSkyboxToDaylight()
         {
-            if (!hdriSky) return;
-
             const string resourcesSkyPath = "Assets/Scarline/Resources/Skybox.mat";
             var resourcesSky = AssetDatabase.LoadAssetAtPath<Material>(resourcesSkyPath);
-            if (!resourcesSky)
-                return;
+            var shader = Shader.Find("Skybox/Procedural");
+            if (!resourcesSky || !shader) return;
 
-            resourcesSky.shader = hdriSky.shader;
-            resourcesSky.CopyPropertiesFromMaterial(hdriSky);
+            resourcesSky.shader = shader;
+            resourcesSky.SetColor("_SkyTint", new Color(0.48f, 0.66f, 0.92f));
+            resourcesSky.SetColor("_GroundColor", new Color(0.42f, 0.46f, 0.40f));
+            resourcesSky.SetFloat("_AtmosphereThickness", 0.95f);
+            resourcesSky.SetFloat("_Exposure", 1.18f);
+            resourcesSky.SetFloat("_SunSize", 0.04f);
             EditorUtility.SetDirty(resourcesSky);
         }
 

@@ -6,7 +6,7 @@ namespace Scarline
     /// <summary>Spawn playable, suelo bajo ruedas y reparación de texturas al cargar.</summary>
     public static class ScarlinePlayableWorld
     {
-        static readonly Vector3 DefaultSpawn = new(-55f, 0.9f, -42f);
+        static readonly Vector3 DefaultSpawn = new(-55f, 0.9f, -90f);
         static readonly Vector3 DefaultForward = Vector3.right;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -21,13 +21,21 @@ namespace Scarline
                     boot.AddComponent<ScarlineV2GameplayBootstrap>();
             }
 
-            if (Object.FindFirstObjectByType<ScarlineHorizonBootstrap>())
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            var horizon = scene.IsValid()
+                && scene.name.IndexOf("Horizon", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            if (horizon)
             {
                 var horizonCar = ScarlinePlayerLocator.FindPlayerCar();
                 if (horizonCar)
                     ScarlinePlayerVehicleEnsurer.Ensure(horizonCar);
                 return;
             }
+
+            ScarlineDrivingGate.Engage();
+            ScarlineDrivingGate.AllowDriving(true);
+
+            ScarlineCinematicLook.Apply();
 
             var city = GameObject.Find(ScarlineWorldNames.CityRoot);
             if (city)
@@ -45,6 +53,10 @@ namespace Scarline
             ScarlinePlayerVehicleEnsurer.Ensure(car);
             EnsureCarParts(car);
             ScarlineCityGameplayWire.Wire(car);
+
+            var speedHud = GameObject.Find("Speedometer HUD");
+            if (speedHud && speedHud.TryGetComponent<UI.Speedometer>(out var speedo))
+                speedo.targetBody = car.GetComponent<Rigidbody>();
         }
 
         static void PlaceOnRoad(GameObject car)
@@ -73,11 +85,7 @@ namespace Scarline
             var race = GameObject.Find(ScarlineWorldNames.RaceRoot);
             if (!race) return;
 
-            foreach (Transform child in race.transform)
-            {
-                if (child.name is "Ground" or "Track")
-                    child.gameObject.SetActive(false);
-            }
+            race.SetActive(false);
         }
 
         static void EnsureCarParts(GameObject car)
