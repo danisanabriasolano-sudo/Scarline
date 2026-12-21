@@ -18,9 +18,20 @@ namespace Scarline
             return tex && tex.name.ToLowerInvariant().Contains("colormap");
         }
 
+        public static bool NeedsWebGlFallback(Material m)
+        {
+            if (!m || !m.shader) return true;
+            var name = m.shader.name;
+            if (name.Contains("glTF") || name.Contains("Shader Graphs/") || name.Contains("Shader Graph/"))
+                return true;
+            if (name.Contains("Hidden/InternalErrorShader")) return true;
+            return false;
+        }
+
         public static bool IsBroken(Material m)
         {
             if (!m || !m.shader) return true;
+            if (NeedsWebGlFallback(m)) return true;
             if (IsKenneyAtlas(m)) return true;
             var name = m.shader.name;
             if (name.Contains("Hidden/InternalErrorShader")) return true;

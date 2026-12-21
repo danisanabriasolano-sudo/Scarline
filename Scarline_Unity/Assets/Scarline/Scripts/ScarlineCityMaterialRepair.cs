@@ -70,15 +70,22 @@ namespace Scarline
                 return;
             }
 
-            if ((n.Contains("Avenue") || n.Contains("Highway") || n.Contains("Ring Highway")) && profile.road)
+            if ((n.Contains("Avenue") || n.Contains("Highway") || n.Contains("Ring Highway") || n.Contains("Lane "))
+                && profile.road)
             {
                 SetMat(r, profile.road);
                 return;
             }
 
-            if (n == "City Ground" && profile.ground)
+            if ((n == "City Ground" || n.EndsWith(" Ground") || n == "Ground") && profile.ground)
             {
                 SetMat(r, profile.ground);
+                return;
+            }
+
+            if (IsUnderAncestorNamed(r.transform, cityRoot, "Park ") && profile.park)
+            {
+                SetMat(r, profile.park);
                 return;
             }
 
@@ -110,12 +117,15 @@ namespace Scarline
                 }
             }
 
-            if (!MaterialHasAlbedo(r.sharedMaterial) || ScarlineUrpMaterialUtil.IsBroken(r.sharedMaterial))
+            var broken = !MaterialHasAlbedo(r.sharedMaterial) || ScarlineUrpMaterialUtil.IsBroken(r.sharedMaterial);
+            if (broken || ScarlineUrpMaterialUtil.NeedsWebGlFallback(r.sharedMaterial))
             {
-                if (profile.kenneyCommercial &&
-                    (meshName.Contains("industrial") || IsUnderAncestorNamed(r.transform, cityRoot, "Industrial")))
+                if (IsUnderAncestorNamed(r.transform, cityRoot, "Industrial") && profile.kenneyIndustrial)
                     SetMat(r, profile.kenneyIndustrial);
-                else if (profile.kenneyCommercial)
+                else if (IsUnderAncestorNamed(r.transform, cityRoot, "Building ") && profile.kenneyCommercial)
+                    SetMat(r, profile.kenneyCommercial);
+                else if (profile.kenneyCommercial &&
+                    (meshName.Contains("industrial") || meshName.Contains("building")))
                     SetMat(r, profile.kenneyCommercial);
                 else if (profile.road)
                     SetMat(r, profile.road);

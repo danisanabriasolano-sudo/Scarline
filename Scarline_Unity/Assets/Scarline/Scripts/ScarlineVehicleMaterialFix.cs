@@ -33,22 +33,21 @@ namespace Scarline
                         r.sharedMaterial = look.heroVehicleGlass;
                         r.SetPropertyBlock(null);
                     }
+
                     continue;
                 }
 
                 if (!look.heroVehicle) continue;
 
-                var replace = ScarlineUrpMaterialUtil.IsBroken(r.sharedMaterial)
-                                || !ScarlineUrpMaterialUtil.HasAlbedo(r.sharedMaterial)
-                                || ScarlineUrpMaterialUtil.IsKenneyAtlas(r.sharedMaterial);
-
-                if (replace)
-                {
-                    r.sharedMaterial = look.heroVehicle;
-                    r.SetPropertyBlock(null);
-                }
+                r.sharedMaterial = look.heroVehicle;
+                r.enabled = true;
+                r.SetPropertyBlock(null);
             }
         }
+
+        public static bool ShouldHideRenderer(Renderer r) => ShouldHide(r);
+
+        public static bool IsGlassRenderer(Renderer r) => IsGlass(r);
 
         static bool ShouldHide(Renderer r)
         {

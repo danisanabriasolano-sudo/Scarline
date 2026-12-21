@@ -19,6 +19,7 @@ namespace Scarline.Vehicles
 
         Rigidbody body;
         float boostRemaining;
+        float flippedSeconds;
 
         void Awake()
         {
@@ -30,15 +31,34 @@ namespace Scarline.Vehicles
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.R))
-                ResetVehicle();
+                ResetVehicle(full: true);
+
+            if (Vector3.Dot(transform.up, Vector3.up) < 0.45f)
+            {
+                flippedSeconds += Time.deltaTime;
+                if (flippedSeconds > 2.5f)
+                    ResetVehicle(full: true);
+            }
+            else flippedSeconds = 0f;
         }
 
-        public void ResetVehicle()
+        public void ResetVehicle(bool full = false)
         {
             if (!body) return;
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
+            if (!full) return;
+
+            var origin = transform.position + Vector3.up * 6f;
+            if (Physics.Raycast(origin, Vector3.down, out var hit, 40f, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore))
+            {
+                var pos = hit.point + Vector3.up * 0.55f;
+                body.position = pos;
+                transform.position = pos;
+            }
         }
 
         void FixedUpdate()
@@ -76,6 +96,9 @@ namespace Scarline.Vehicles
 
             var down = speed * downforce;
             body.AddForce(-Vector3.up * down, ForceMode.Force);
+
+            if (transform.position.y < -12f)
+                ResetVehicle(full: true);
         }
     }
 }

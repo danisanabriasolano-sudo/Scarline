@@ -1,3 +1,4 @@
+using Scarline.Vehicles;
 using UnityEngine;
 
 namespace Scarline
@@ -13,6 +14,7 @@ namespace Scarline
 
             profile.trafficBody ??= profile.heroVehicle;
             profile.trafficCabin ??= profile.trafficBody;
+            profile.trafficPolice ??= profile.trafficBody;
 
             var palette = profile.trafficBodies;
             var paletteLen = palette != null ? palette.Length : 0;
@@ -26,26 +28,47 @@ namespace Scarline
                 if (n.StartsWith("Traffic Vehicle"))
                 {
                     var bodyMat = paletteLen > 0 ? palette[trafficIndex % paletteLen] : profile.trafficBody;
-                    ApplyTrafficCar(child.gameObject, bodyMat, profile.trafficCabin);
+                    ScarlineVehicleVisual.AlignBody(child);
+                    ApplyTrafficCar(child.gameObject, bodyMat, profile.trafficCabin, profile.heroVehicleGlass);
                     trafficIndex++;
                     continue;
                 }
 
                 if (n == "Police Interceptor")
-                    ApplyTrafficCar(child.gameObject, profile.trafficPolice ?? profile.trafficBody, profile.trafficCabin);
+                {
+                    ScarlineVehicleVisual.AlignBody(child);
+                    ApplyTrafficCar(child.gameObject, profile.trafficPolice, profile.trafficCabin,
+                        profile.heroVehicleGlass);
+                }
             }
         }
 
-        public static void ApplyTrafficCar(GameObject root, Material bodyMat, Material cabinMat)
+        public static void ApplyTrafficCar(GameObject root, Material bodyMat, Material cabinMat,
+            Material glassMat = null)
         {
             if (!root || !bodyMat) return;
 
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 if (!r) continue;
-                var isCabin = r.gameObject.name.Contains("Cabin");
-                var mat = isCabin && cabinMat ? cabinMat : bodyMat;
-                r.sharedMaterial = mat;
+
+                if (ScarlineVehicleMaterialFix.ShouldHideRenderer(r))
+                {
+                    r.enabled = false;
+                    continue;
+                }
+
+                if (ScarlineVehicleMaterialFix.IsGlassRenderer(r) && glassMat)
+                {
+                    r.sharedMaterial = glassMat;
+                }
+                else
+                {
+                    var isCabin = r.gameObject.name.IndexOf("Cabin", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    r.sharedMaterial = isCabin && cabinMat ? cabinMat : bodyMat;
+                }
+
+                r.enabled = true;
                 r.SetPropertyBlock(null);
             }
         }

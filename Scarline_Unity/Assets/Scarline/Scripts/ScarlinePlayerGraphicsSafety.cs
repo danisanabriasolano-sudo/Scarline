@@ -15,6 +15,12 @@ namespace Scarline
 
         public static void ApplyPlayerPresentation()
         {
+            if (ScarlineWebGlPresentation.Active)
+            {
+                ScarlineWebGlPresentation.Apply();
+                return;
+            }
+
             QualitySettings.antiAliasing = 2;
             QualitySettings.shadowDistance = 150f;
             ScarlineCinematicLook.Apply();

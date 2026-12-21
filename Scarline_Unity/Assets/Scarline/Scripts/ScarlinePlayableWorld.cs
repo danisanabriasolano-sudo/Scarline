@@ -50,8 +50,9 @@ namespace Scarline
         static void PlaceOnRoad(GameObject car)
         {
             var pos = DefaultSpawn;
-            if (Physics.Raycast(pos + Vector3.up * 40f, Vector3.down, out var hit, 80f))
-                pos = hit.point + Vector3.up * 0.55f;
+            if (Physics.Raycast(pos + Vector3.up * 40f, Vector3.down, out var hit, 80f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                pos = hit.point + Vector3.up * 0.58f;
 
             var rb = car.GetComponent<Rigidbody>();
             if (rb)
@@ -112,6 +113,10 @@ namespace Scarline
             }
 
             if (!body) return;
+
+            if (!car.GetComponent<ScarlineVehicleVisual>())
+                car.AddComponent<ScarlineVehicleVisual>();
+            ScarlineVehicleVisual.AlignBody(car.transform);
 
             var profile = Resources.Load<ScarlineCityLookProfile>("ScarlineCityLookProfile");
             if (profile)

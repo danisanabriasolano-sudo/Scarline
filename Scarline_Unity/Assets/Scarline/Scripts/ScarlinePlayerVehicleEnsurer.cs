@@ -63,9 +63,9 @@ namespace Scarline
 
             var body = Object.Instantiate(prefab, car.transform);
             body.name = "Body";
-            var visual = car.GetComponent<ScarlineVehicleVisual>();
-            if (!visual) visual = car.AddComponent<ScarlineVehicleVisual>();
-            visual.ApplyToChild(body.transform);
+            if (!car.GetComponent<ScarlineVehicleVisual>())
+                car.AddComponent<ScarlineVehicleVisual>();
+            ScarlineVehicleVisual.AlignBody(car.transform);
 
             if (profile)
                 ScarlineVehicleMaterialFix.FixHeroBody(body, profile);

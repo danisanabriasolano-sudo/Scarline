@@ -86,8 +86,8 @@ namespace Scarline
             RenderSettings.reflectionIntensity = 0.92f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.00142f;
-            RenderSettings.fogColor = new Color(0.54f, 0.64f, 0.78f);
+            RenderSettings.fogDensity = 0.001f;
+            RenderSettings.fogColor = new Color(0.62f, 0.72f, 0.84f);
             ScarlineCinematicLook.Apply();
         }
 

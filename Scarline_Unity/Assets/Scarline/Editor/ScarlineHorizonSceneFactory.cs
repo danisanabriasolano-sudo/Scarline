@@ -44,7 +44,9 @@ namespace Scarline.Editor
             else
                 body = GameObject.CreatePrimitive(PrimitiveType.Cube);
             body.name = "Body";
-            body.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            if (!carRoot.GetComponent<Scarline.Vehicles.ScarlineVehicleVisual>())
+                carRoot.AddComponent<Scarline.Vehicles.ScarlineVehicleVisual>();
+            Scarline.Vehicles.ScarlineVehicleVisual.AlignBody(carRoot.transform);
 
             var rb = carRoot.AddComponent<Rigidbody>();
             rb.mass = 1350f;
@@ -56,8 +58,7 @@ namespace Scarline.Editor
             highwaySo.FindProperty("followTarget").objectReferenceValue = carRoot.transform;
             highwaySo.ApplyModifiedPropertiesWithoutUndo();
 
-            if (ScarlineHdriSetup.HdriSkybox)
-                RenderSettings.skybox = ScarlineHdriSetup.HdriSkybox;
+            RenderSettings.skybox = null;
 
             if (!AssetDatabase.IsValidFolder("Assets/Scarline/Scenes"))
                 AssetDatabase.CreateFolder("Assets/Scarline", "Scenes");

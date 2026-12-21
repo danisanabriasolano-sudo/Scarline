@@ -378,10 +378,8 @@ namespace Scarline.Editor
 
                 var body = (GameObject)PrefabUtility.InstantiatePrefab(hero, root.transform);
                 body.name = "Body";
-                body.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
-                body.transform.localPosition = Vector3.zero;
                 var s = 0.86f + (seed % 5) * 0.02f;
-                body.transform.localScale = Vector3.one * s;
+                Scarline.Vehicles.ScarlineVehicleVisual.AlignBody(root.transform, s);
 
                 Scarline.ScarlineTrafficMaterialFix.ApplyTrafficCar(root, bodyMat, cabinMat);
                 RemoveTrafficPhysics(body);
