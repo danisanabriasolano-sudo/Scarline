@@ -125,9 +125,13 @@ namespace Scarline.Editor
         static void AssignTextures(Scarline.ScarlineRaceBootstrap boot)
         {
             boot.asphaltAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>(
-                "Assets/ExternalAssets/Textures/clean_asphalt_diff_2k.jpg");
+                                       "Assets/ExternalAssets/PolyHaven/Textures/asphalt_02_diff_2k.jpg")
+                                   ?? AssetDatabase.LoadAssetAtPath<Texture2D>(
+                                       "Assets/ExternalAssets/Textures/clean_asphalt_diff_2k.jpg");
             boot.asphaltNormal = AssetDatabase.LoadAssetAtPath<Texture2D>(
-                "Assets/ExternalAssets/Textures/clean_asphalt_nor_gl_2k.jpg");
+                                       "Assets/ExternalAssets/PolyHaven/Textures/asphalt_02_nor_gl_2k.jpg")
+                                   ?? AssetDatabase.LoadAssetAtPath<Texture2D>(
+                                       "Assets/ExternalAssets/Textures/clean_asphalt_nor_gl_2k.jpg");
 
             var hero = ScarlineAssetImport.LoadHeroPrefab();
             if (hero) boot.heroVehiclePrefab = hero;

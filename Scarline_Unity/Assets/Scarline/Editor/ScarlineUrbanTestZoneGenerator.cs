@@ -57,8 +57,10 @@ namespace Scarline.Editor
             BuildIntersection(city.transform, road, lane, walk);
 
             PlaceGreenZones(city.transform, green, kerb);
+            PlaceKenneyRoadKit(city.transform);
             PlaceBuildings(city.transform);
             PlaceStreetProps(city.transform, lane);
+            PlaceNatureTrees(city.transform);
             PlaceBarriers(city.transform);
             AddMarkers(city.transform);
             AddPresentation(city.transform);
@@ -235,12 +237,77 @@ namespace Scarline.Editor
             }
         }
 
+        static void PlaceKenneyRoadKit(Transform parent)
+        {
+            var root = new GameObject("Kenney Road Modules");
+            root.transform.SetParent(parent, false);
+            var cross = ScarlineKenneyGlbImport.LoadGlb($"{ScarlineKenneyGlbImport.RoadRoot}/road-crossroad.glb");
+            if (cross)
+            {
+                PlaceKenneyRoad(root.transform, "Road Crossroad", Vector3.zero, 0f, 2.05f, cross);
+                PlaceKenneyRoad(root.transform, "Road Straight W",
+                    new Vector3(-12f, 0f, 0f), 90f, 2.05f,
+                    ScarlineKenneyGlbImport.LoadGlb($"{ScarlineKenneyGlbImport.RoadRoot}/road-straight.glb"));
+                PlaceKenneyRoad(root.transform, "Road Straight E",
+                    new Vector3(12f, 0f, 0f), -90f, 2.05f,
+                    ScarlineKenneyGlbImport.LoadGlb($"{ScarlineKenneyGlbImport.RoadRoot}/road-straight.glb"));
+            }
+        }
+
+        static void PlaceKenneyRoad(Transform parent, string label, Vector3 pos, float yaw, float scale,
+            GameObject asset)
+        {
+            if (!asset) return;
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            inst.name = label;
+            inst.transform.position = pos + Vector3.up * 0.02f;
+            inst.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            inst.transform.localScale = Vector3.one * scale;
+            if (ScarlineKenneyMaterials.Commercial)
+                Scarline.ScarlineUrpMaterialUtil.ApplyToAllRenderers(inst, ScarlineKenneyMaterials.Commercial);
+        }
+
+        static void PlaceNatureTrees(Transform parent)
+        {
+            var treeAsset = ScarlineKenneyGlbImport.LoadGlb($"{ScarlineKenneyGlbImport.NatureRoot}/tree_default.glb");
+            if (!treeAsset) return;
+
+            var root = new GameObject("Kenney Vegetation");
+            root.transform.SetParent(parent, false);
+            var spots = new[]
+            {
+                new Vector3(-8f, 0f, 28f), new Vector3(8f, 0f, 28f),
+                new Vector3(-8f, 0f, -28f), new Vector3(8f, 0f, -28f),
+                new Vector3(0f, 0f, 34f), new Vector3(-30f, 0f, 18f)
+            };
+
+            for (var i = 0; i < spots.Length; i++)
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(treeAsset, root.transform);
+                inst.name = $"Tree {i}";
+                inst.transform.position = spots[i];
+                inst.transform.localScale = Vector3.one * (1.6f + (i % 3) * 0.15f);
+                inst.transform.rotation = Quaternion.Euler(0f, i * 29f, 0f);
+                if (ScarlineKenneyMaterials.Commercial)
+                    Scarline.ScarlineUrpMaterialUtil.ApplyToAllRenderers(inst, ScarlineKenneyMaterials.Commercial);
+            }
+        }
+
         static void PlaceStreetProps(Transform parent, Material lane)
         {
             var lamps = new GameObject("Street Lights");
             lamps.transform.SetParent(parent, false);
             var signs = new GameObject("Traffic Signs");
             signs.transform.SetParent(parent, false);
+
+            if (ScarlineKenneyGlbImport.LoadGlb($"{ScarlineKenneyGlbImport.RoadRoot}/light-curved.glb") is { } lampPrefab)
+            {
+                foreach (var p in new[] { new Vector3(-20f, 0f, 9f), new Vector3(20f, 0f, -9f), new Vector3(-20f, 0f, -9f) })
+                    PlaceKenneyRoad(lamps.transform, "Kenney Lamp", p, 0f, 2.1f, lampPrefab);
+            }
+
+            if (ScarlineKenneyGlbImport.LoadGlb($"{ScarlineKenneyGlbImport.RoadRoot}/road-sign-stop.glb") is { } stopSign)
+                PlaceKenneyRoad(signs.transform, "Stop Sign Kenney", new Vector3(0f, 0f, 11f), 180f, 2.2f, stopSign);
 
             var lampSpots = new List<Vector3>();
             for (var x = -42f; x <= 42f; x += 14f)
@@ -344,21 +411,32 @@ namespace Scarline.Editor
 
             for (var i = 0; i < 2; i++)
             {
-                var pos = route[i].position + Vector3.up * 0.1f;
-                var car = ScarlineCityGeneratorPlaceholders.PlaceTrafficCar(parent, $"Traffic Vehicle {i + 1}", pos,
-                    body, cabin, i * 53, route, 7.5f + i);
-                if (!car) continue;
+                var pos = route[i].position + Vector3.up * 0.05f;
+                var carGo = ScarlineKenneyVehicleImport.InstantiateTraffic(parent, $"Traffic Vehicle {i + 1}", pos,
+                    body, cabin, i * 53, i * 40f + 90f);
+                if (!carGo)
+                {
+                    ScarlineCityGeneratorPlaceholders.PlaceTrafficCar(parent, $"Traffic Vehicle {i + 1}", pos, body,
+                        cabin, i * 53, route, 7.5f + i);
+                    continue;
+                }
+
+                var ai = carGo.AddComponent<TrafficCar>();
+                ai.route = route;
+                ai.speed = 7.5f + i;
             }
 
             var directorGo = new GameObject("Police Pursuit Director");
             directorGo.transform.SetParent(parent, false);
             var director = directorGo.AddComponent<PolicePursuitDirector>();
             var policeMat = ScarlineTrafficMaterials.Police ?? ScarlineSurfaceMaterials.Police;
-            var cop = ScarlineCityGeneratorPlaceholders.PlaceTrafficCar(parent, "Police Interceptor",
-                new Vector3(30f, 0.85f, -12f), policeMat, cabin, 99, route, 0f);
+            var cop = ScarlineKenneyVehicleImport.InstantiatePolice(parent, "Police Interceptor",
+                new Vector3(30f, 0.85f, -12f), policeMat, cabin, 180f)
+                ?? ScarlineCityGeneratorPlaceholders.PlaceTrafficCar(parent, "Police Interceptor",
+                    new Vector3(30f, 0.85f, -12f), policeMat, cabin, 99, route, 0f);
             if (cop)
             {
-                var chaser = cop.AddComponent<PoliceChaser>();
+                var chaser = cop.GetComponent<PoliceChaser>() ?? cop.AddComponent<PoliceChaser>();
                 chaser.director = director;
                 chaser.patrolRoute = route;
             }
