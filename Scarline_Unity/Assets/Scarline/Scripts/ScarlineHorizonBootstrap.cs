@@ -1,3 +1,4 @@
+using System.Collections;
 using Scarline.UI;
 using Scarline.World;
 using Scarline.Vehicles;
@@ -11,6 +12,9 @@ namespace Scarline
     {
         void Start()
         {
+            ScarlineWebGlPresentation.Apply();
+            ScarlineWebGlPresentation.FixWorldRenderers();
+
             var car = ScarlinePlayerLocator.FindPlayerCar();
             if (car)
             {
@@ -20,11 +24,27 @@ namespace Scarline
                 SetupChaseCam(car.transform);
             }
 
+            StartCoroutine(RefreshWebGlMaterialsNextFrame());
+        }
+
+        static IEnumerator RefreshWebGlMaterialsNextFrame()
+        {
+            yield return null;
+            ScarlineWebGlPresentation.FixWorldRenderers();
+            var car = ScarlinePlayerLocator.FindPlayerCar();
+            if (car)
+            {
+                var profile = Resources.Load<ScarlineCityLookProfile>("ScarlineCityLookProfile");
+                var body = car.transform.Find("Body");
+                if (body && profile)
+                    ScarlineVehicleMaterialFix.FixHeroBody(body.gameObject, profile);
+            }
         }
 
         static void PlaceCarOnRoad(GameObject car)
         {
-            var pos = new Vector3(0f, 1.05f, 0f);
+            var groundY = ScarlineEndlessHighway.SampleTerrainHeight(0f, 0f);
+            var pos = new Vector3(0f, groundY + 0.95f, 0f);
             var rb = car.GetComponent<Rigidbody>();
             if (rb)
             {
@@ -56,9 +76,15 @@ namespace Scarline
             chase.offset = new Vector3(0f, 3.8f, -10f);
             chase.fovBase = 54f;
 
+            var cam = camGo.GetComponent<Camera>();
             var data = camGo.GetComponent<UniversalAdditionalCameraData>();
             if (!data) data = camGo.AddComponent<UniversalAdditionalCameraData>();
-            data.renderPostProcessing = true;
+            data.renderPostProcessing = !ScarlineWebGlPresentation.Active;
+            if (ScarlineWebGlPresentation.Active && cam)
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.55f, 0.68f, 0.82f);
+            }
         }
     }
 }

@@ -30,6 +30,10 @@ namespace Scarline.UI
         {
             var s = new GUIStyle(GUI.skin.label) { fontSize = size, fontStyle = style };
             s.normal.textColor = Color.white;
+            s.normal.background = null;
+            s.hover.background = null;
+            s.active.background = null;
+            s.focused.background = null;
             return s;
         }
     }

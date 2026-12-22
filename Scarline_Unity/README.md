@@ -1,49 +1,65 @@
-# Scarline — Unity (URP, alta calidad)
+# SCARLINE — Unity 6 (URP)
 
-Proyecto **Universal Render Pipeline (URP)** para gráficos modernos en PC y escalado a consola/móvil.
+Vertical slice de carreras mundo abierto (ciudad compacta, tráfico, policía, misiones). Este README cubre la **estructura inicial** del proyecto.
 
-## Abrir en Unity Hub
+## Requisitos
 
-1. **Add** → carpeta `Scarline_Unity` (esta carpeta).
-2. Si Hub pide versión: **Unity 6** (6000.x) o **2022.3 LTS** con URP 17.
-3. Primera apertura: deja que instale paquetes del `manifest.json`.
+- **Unity 6** (6000.x) con **Universal Render Pipeline (URP)**
+- Módulos: Windows/Mac/Linux Build Support (para builds locales; opcional al inicio)
+- Repo: `Scarline_Unity/`
 
-## Gráficos al máximo (una vez)
+## Instalación
 
-Menú: **Scarline → Apply High Fidelity Graphics (URP)**
+1. Instala **Unity Hub** y el Editor **6000.6.12f1** (debe coincidir con `ProjectSettings/ProjectVersion.txt`).
+2. En Hub: **Add** → carpeta **`…/Scarline/Scarline_Unity`** (no la raíz `Scarline`, no otro proyecto llamado “Scarline” con tutorial *Get started*).
+3. Atajo Windows (repo): doble clic en **`Abrir-Scarline-Unity.bat`** en la raíz del repositorio.
 
-Eso crea/ajusta:
+### Si no ves el menú SCARLINE ni la carpeta `Assets/Scarline`
 
-- URP Asset (HDR, MSAA 4x, sombras 4K, cascadas, SSAO en renderer).
-- Perfil de **Volume** global (exposición, bloom, contraste, viñeta, ambient occlusion).
-- Cielo procedural + niebla atmosférica.
-- `QualitySettings` en **Ultra** para Standalone.
+Tienes abierto **otro** proyecto Unity (p. ej. escena `GetStarted_Scene`, carpetas `Tutorials/`). Ciérralo y abre solo:
 
-## Assets CC0 (coche + asfalto)
+`C:\Users\Dynabook\Projects\Scarline\Scarline_Unity`
 
-Copia o enlaza desde el repo UE:
+En **Project** debe existir `Assets/Scarline/Scenes/DrivingTest.unity`.
+3. Abre el proyecto y espera a que termine la importación (primera vez puede tardar varios minutos).
+4. Menú **SCARLINE → Project → Create Initial Slice Structure**  
+   - Crea o valida carpetas de la slice.  
+   - Genera **MainCity.unity** y **DrivingTest.unity** si no existen.  
+   - Registra esas escenas en **File → Build Settings**.
 
-`../Scarline_UE5/Content/ExternalAssets/`
+> Si las escenas ya están en `Assets/Scarline/Scenes/`, el menú no las sobrescribe.
 
-a
+## Estructura de `Assets/Scarline`
 
-`Assets/ExternalAssets/`
+| Carpeta | Uso |
+|--------|-----|
+| `Scenes/` | **MainCity** (juego), **DrivingTest** (pruebas) |
+| `Scripts/` | Código por sistema (`Core`, `Vehicles`, `City`, …) |
+| `Prefabs/` | Prefabs por sistema |
+| `Materials/` | Materiales Scarline (no editar Kenney en su sitio) |
+| `City/`, `Vehicles/`, `Traffic/`, `Police/`, `Missions/`, `UI/` | Contenido y placeholders del slice |
+| `Data/` | ScriptableObjects (misiones, catálogos) — fases posteriores |
+| `Settings/` | URP y perfiles existentes |
+| `ExternalAssets/` (en `Assets/`) | Assets de terceros — **solo instanciar, no modificar fuentes** |
 
-Importa el GLB **Spectral_GT_RS_CC0.glb** y las texturas `clean_asphalt_*_2k.jpg`. Arrastra el coche a la escena; el script `ScarlineRaceBootstrap` puede usar referencias en el inspector.
+Escenas legacy (`MainRace`, `ScarlineHorizon`) pueden seguir en el repo; la slice nueva usa **MainCity** / **DrivingTest**.
 
-## Escena de prueba
+## Cómo probar ahora (sin gameplay)
 
-1. Crea escena `Assets/Scarline/Scenes/MainRace.unity`.
-2. Añade un GameObject vacío `ScarlineBootstrap` con:
-   - `ScarlineRaceBootstrap`
-   - `ScarlineGraphicsRuntime` (refuerza post y cielo en Play Mode)
-3. **Play** — genera pista procedural, suelo, iluminación y coche arcade.
+1. **SCARLINE → Project → Create Initial Slice Structure** (si acabas de clonar).
+2. **Project** → `Assets/Scarline/Scenes/DrivingTest.unity` → doble clic.
+3. Pulsa **Play** ▶  
+   - Debes ver luz direccional, cámara y un plano `[PLACEHOLDER] TestGround`.  
+   - No hay coche ni controles todavía (Fase 1).
+4. Abre **MainCity.unity**  
+   - Jerarquía con `_World` → `_City`, `_Traffic`, `_Police`, `_Missions`, `_Player`, `_UI` (vacíos, listos para prefabs).
 
-## Controles
+Consola: **0 errores** (warnings de importación ajenos pueden aparecer).
 
-- **WASD** — conducir  
-- **X** — boost  
+## Licencias de assets
 
-## Nota vs Unreal
+Ver **[ASSET_LICENSES.md](./ASSET_LICENSES.md)** en esta carpeta.
 
-El build nativo UE sigue en `Scarline_UE5/`. Unity es la línea activa para iterar look **rápido** con URP + assets CC0.
+## Siguiente fase (no incluida aún)
+
+- Fase 1: coche controlable + cámara tercera persona en **DrivingTest**.

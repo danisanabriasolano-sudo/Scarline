@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 namespace Scarline
 {
@@ -16,6 +17,11 @@ namespace Scarline
 
         void BoostPresentation()
         {
+            var scene = SceneManager.GetActiveScene();
+            var sliceCity = scene.IsValid()
+                && (scene.name.IndexOf("MainRace", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || scene.name.IndexOf("MainCity", System.StringComparison.OrdinalIgnoreCase) >= 0);
+
             var ultra = QualitySettings.names.Length - 1;
             if (ultra >= 0) QualitySettings.SetQualityLevel(ultra, true);
 
@@ -27,11 +33,18 @@ namespace Scarline
             if (RenderSettings.skybox)
                 RenderSettings.ambientMode = AmbientMode.Skybox;
 
+            foreach (var volume in FindObjectsByType<Volume>(FindObjectsSortMode.None))
+            {
+                if (!volume) continue;
+                if (sliceCity)
+                    volume.weight = 0f;
+            }
+
             foreach (var cam in FindObjectsByType<Camera>(FindObjectsSortMode.None))
             {
                 if (!cam) continue;
 #if UNITY_EDITOR
-                cam.allowHDR = true;
+                cam.allowHDR = !sliceCity;
                 cam.allowMSAA = true;
 #else
                 cam.allowHDR = false;
@@ -40,15 +53,9 @@ namespace Scarline
                 var data = cam.GetUniversalAdditionalCameraData();
                 if (data)
                 {
-#if UNITY_EDITOR
-                    data.renderPostProcessing = true;
+                    data.renderPostProcessing = !sliceCity;
                     data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
                     data.antialiasingQuality = AntialiasingQuality.High;
-#else
-                    data.renderPostProcessing = true;
-                    data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
-                    data.antialiasingQuality = AntialiasingQuality.High;
-#endif
                     data.allowHDROutput = false;
                 }
 

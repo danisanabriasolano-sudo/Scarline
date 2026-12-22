@@ -85,10 +85,7 @@ namespace Scarline.Editor
             QualitySettings.shadowDistance = 180f;
 
             EnsureGlobalVolume(volumeProfile);
-            if (ScarlineHdriSetup.HdriSkybox)
-                RenderSettings.skybox = ScarlineHdriSetup.HdriSkybox;
-            else
-                ScarlineCityMaterials.EnsureSkyboxOnly();
+            ScarlineCityMaterials.EnsureSkyboxOnly();
 
             RepairPipelineResources(urp);
             EditorUtility.SetDirty(urp);

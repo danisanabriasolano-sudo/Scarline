@@ -112,6 +112,8 @@ namespace Scarline.World
             mr.sharedMaterial = grassMaterial;
         }
 
+        public static float SampleTerrainHeight(float x, float z) => SampleHeight(x, z);
+
         static float SampleHeight(float x, float z)
         {
             var n1 = Mathf.PerlinNoise(x * 0.006f, z * 0.006f);

@@ -87,7 +87,7 @@ namespace Scarline
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.62f, 0.72f, 0.86f);
             RenderSettings.ambientEquatorColor = new Color(0.50f, 0.52f, 0.46f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.32f, 0.28f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.44f, 0.38f);
             RenderSettings.ambientIntensity = 1.18f;
             RenderSettings.reflectionIntensity = 0.72f;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
@@ -108,6 +108,22 @@ namespace Scarline
                     light.transform.rotation = Quaternion.Euler(48f, -36f, 0f);
                 RenderSettings.sun = light;
             }
+
+            EnsureFillLight();
+        }
+
+        static void EnsureFillLight()
+        {
+            if (GameObject.Find("Scarline Fill Light"))
+                return;
+
+            var go = new GameObject("Scarline Fill Light");
+            var fill = go.AddComponent<Light>();
+            fill.type = LightType.Directional;
+            fill.intensity = 0.42f;
+            fill.color = new Color(0.82f, 0.88f, 0.95f);
+            fill.shadows = LightShadows.None;
+            go.transform.rotation = Quaternion.Euler(22f, 128f, 0f);
         }
 
         static void ApplyVolumes()
@@ -116,7 +132,7 @@ namespace Scarline
             {
                 if (!volume || !volume.isGlobal) continue;
                 volume.enabled = true;
-                volume.weight = 0.32f;
+                volume.weight = 0f;
             }
 
             foreach (var cam in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include))
@@ -134,7 +150,7 @@ namespace Scarline
                 var data = cam.GetUniversalAdditionalCameraData();
                 if (!data) data = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
 
-                data.renderPostProcessing = true;
+                data.renderPostProcessing = false;
                 data.allowHDROutput = false;
                 data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
                 data.antialiasingQuality = AntialiasingQuality.High;

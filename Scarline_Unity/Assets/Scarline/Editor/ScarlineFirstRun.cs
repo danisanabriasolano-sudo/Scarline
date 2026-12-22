@@ -76,12 +76,10 @@ namespace Scarline.Editor
             if (EditorSceneManager.GetActiveScene().path != ScenePath)
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
-            ScarlineCityGenerator.BuildCityWorld();
+            ScarlineUrbanTestZoneGenerator.BuildUrbanTestZone();
 
             var boot = SetBootstrapInOpenScene();
-            ScarlineRaceWorldBuilder.BuildWorld(boot, playMode: false);
-
-            var player = GameObject.Find("PlayerCar");
+            var player = ScarlineUrbanTestZoneGenerator.EnsurePlayerCar(boot);
             ScarlineCityGenerator.WireCityGameplay(player);
 
             ScarlineV2Integration.EnsureV2BootstrapInScene();
@@ -96,7 +94,7 @@ namespace Scarline.Editor
             }
 
             EditorSceneManager.SaveOpenScenes();
-            Debug.Log("Scarline: MainRace + ciudad Kenney + SCARLINE V2 gameplay.");
+            Debug.Log("Scarline: MainRace + zona urbana de prueba + SCARLINE V2 gameplay.");
         }
 
         static Scarline.ScarlineRaceBootstrap SetBootstrapInOpenScene()

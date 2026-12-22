@@ -80,7 +80,7 @@ namespace Scarline.Editor
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.runInBackground = true;
-            QualitySettings.SetQualityLevel(2, applyExpensiveChanges: true);
+            QualitySettings.SetQualityLevel(0, applyExpensiveChanges: true);
         }
     }
 }

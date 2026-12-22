@@ -1,3 +1,4 @@
+using Scarline.City;
 using Scarline.Vehicles;
 using UnityEngine;
 
@@ -6,8 +7,18 @@ namespace Scarline
     /// <summary>Spawn playable, suelo bajo ruedas y reparación de texturas al cargar.</summary>
     public static class ScarlinePlayableWorld
     {
-        static readonly Vector3 DefaultSpawn = new(-55f, 0.9f, -90f);
-        static readonly Vector3 DefaultForward = Vector3.right;
+        static Vector3 DefaultSpawn => ScarlineUrbanMarkers.TryGetSpawn(out var p, out _)
+            ? p
+            : new Vector3(-42f, 0.9f, 0f);
+
+        static Vector3 DefaultForward
+        {
+            get
+            {
+                ScarlineUrbanMarkers.TryGetSpawn(out _, out var rot);
+                return rot * Vector3.forward;
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AfterSceneLoad() => BootstrapV2();
@@ -37,6 +48,8 @@ namespace Scarline
 
             ScarlineCinematicLook.Apply();
 
+            var car = DetachAndPickPlayerCar();
+
             var city = GameObject.Find(ScarlineWorldNames.CityRoot);
             if (city)
             {
@@ -45,7 +58,7 @@ namespace Scarline
                 HideLegacyRaceTrack();
             }
 
-            var car = ScarlinePlayerLocator.FindPlayerCar();
+            car ??= ScarlinePlayerLocator.FindPlayerCar();
             if (!car)
                 return;
 
@@ -57,6 +70,36 @@ namespace Scarline
             var speedHud = GameObject.Find("Speedometer HUD");
             if (speedHud && speedHud.TryGetComponent<UI.Speedometer>(out var speedo))
                 speedo.targetBody = car.GetComponent<Rigidbody>();
+
+            var cam = Camera.main;
+            if (cam)
+            {
+                var chase = cam.GetComponent<ScarlineChaseCamera>();
+                if (!chase) chase = cam.gameObject.AddComponent<ScarlineChaseCamera>();
+                chase.SetTarget(car.transform);
+            }
+        }
+
+        static GameObject DetachAndPickPlayerCar()
+        {
+            GameObject keep = null;
+            foreach (var ctrl in Object.FindObjectsByType<VehicleController>(FindObjectsInactive.Include,
+                         FindObjectsSortMode.None))
+            {
+                if (!ctrl || ctrl.gameObject.name != "PlayerCar") continue;
+
+                var go = ctrl.gameObject;
+                var parent = go.transform.parent;
+                if (parent && parent.name.IndexOf("RaceWorld", System.StringComparison.Ordinal) >= 0)
+                    go.transform.SetParent(null, true);
+
+                go.SetActive(true);
+
+                if (!keep) keep = go;
+                else Object.Destroy(go);
+            }
+
+            return keep;
         }
 
         static void PlaceOnRoad(GameObject car)
@@ -82,10 +125,18 @@ namespace Scarline
 
         static void HideLegacyRaceTrack()
         {
-            var race = GameObject.Find(ScarlineWorldNames.RaceRoot);
-            if (!race) return;
+            foreach (var root in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!root || root.parent != null) continue;
+                if (root.name != ScarlineWorldNames.RaceRoot) continue;
 
-            race.SetActive(false);
+                foreach (Transform child in root)
+                {
+                    var n = child.name;
+                    if (n is "Ground" or "Track" || n.StartsWith("TrackStrip"))
+                        child.gameObject.SetActive(false);
+                }
+            }
         }
 
         static void EnsureCarParts(GameObject car)

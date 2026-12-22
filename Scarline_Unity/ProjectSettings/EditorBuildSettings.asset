@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scarline/Scenes/MainCity.unity
+    guid: bcebdca666590f4479bf53353d76ab8a
+  - enabled: 1
+    path: Assets/Scarline/Scenes/DrivingTest.unity
+    guid: 1d01f805b2e3202479004db4813422cb
+  - enabled: 1
+    path: Assets/Scarline/Scenes/ScarlineHorizon.unity
+    guid: 3a1d84d599f6f274082a7913d7f07e11
+  - enabled: 1
     path: Assets/Scarline/Scenes/MainRace.unity
     guid: 3b779fcc976fd0748b9457ae26a70160
   m_configObjects: {}

@@ -86,12 +86,15 @@ namespace Scarline
             }
         }
 
-        static GameObject SpawnCar(ScarlineRaceBootstrap boot, Transform parent, bool playMode)
+        public static GameObject SpawnPlayerCarAt(ScarlineRaceBootstrap boot, Vector3 position, Vector3 forward,
+            Transform parent, bool playMode = false)
         {
             var root = new GameObject("PlayerCar");
-            root.transform.SetParent(parent, false);
-            root.transform.position = SpawnPos;
-            root.transform.rotation = Quaternion.LookRotation(SpawnForward, Vector3.up);
+            if (parent)
+                root.transform.SetParent(parent, false);
+            root.transform.position = position;
+            root.transform.rotation = Quaternion.LookRotation(forward.sqrMagnitude > 0.01f ? forward.normalized : SpawnForward,
+                Vector3.up);
 
             GameObject bodyInstance;
             if (boot.heroVehiclePrefab)
@@ -144,6 +147,9 @@ namespace Scarline
 
             return root;
         }
+
+        static GameObject SpawnCar(ScarlineRaceBootstrap boot, Transform parent, bool playMode) =>
+            SpawnPlayerCarAt(boot, SpawnPos, SpawnForward, parent, playMode);
 
 #if UNITY_EDITOR
         static void FrameSceneView()
