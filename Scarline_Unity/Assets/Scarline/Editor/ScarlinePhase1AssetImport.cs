@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Scarline.Editor
@@ -12,6 +13,8 @@ namespace Scarline.Editor
         {
             ImportKenneyAndMaterials();
             ScarlineSceneFactory.RefreshMainRaceScene();
+            ScarlineCityLookSetup.BindAndRepairCity(GameObject.Find(Scarline.ScarlineWorldNames.CityRoot));
+            EditorSceneManager.SaveOpenScenes();
             Debug.Log("Scarline Fase 1: importación completa. Pulsa Play en MainRace y revisa la consola.");
         }
 
@@ -23,7 +26,6 @@ namespace Scarline.Editor
             if (!ScarlineKenneyVehicleImport.HasTrafficMeshes)
                 Debug.LogWarning("Scarline: Kenney Car Kit no encontrado — ejecuta Tools/Descargar-Fase1-Assets.ps1");
             ScarlinePolyHavenImport.WireCityMaterials();
-            ScarlineCityLookSetup.BindAndRepairCity(GameObject.Find(Scarline.ScarlineWorldNames.CityRoot));
             AssetDatabase.Refresh();
         }
 

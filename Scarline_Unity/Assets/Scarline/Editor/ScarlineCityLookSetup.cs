@@ -79,6 +79,8 @@ namespace Scarline.Editor
 
         public static void BindAndRepairCity(GameObject city)
         {
+            if (!city) return;
+
             var profile = EnsureProfile();
             var repair = city.GetComponent<Scarline.ScarlineCityMaterialRepair>();
             if (!repair) repair = city.AddComponent<Scarline.ScarlineCityMaterialRepair>();
