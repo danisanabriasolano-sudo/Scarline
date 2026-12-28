@@ -58,6 +58,10 @@ namespace Scarline
                 HideLegacyRaceTrack();
             }
 
+            var cityReal = GameObject.Find(ScarlineWorldNames.CityRealRoot);
+            if (cityReal)
+                ScarlineCityMaterialRepair.ApplyCity(cityReal);
+
             car ??= ScarlinePlayerLocator.FindPlayerCar();
             if (!car)
                 return;

@@ -19,6 +19,14 @@ namespace Scarline.Editor
             "building-a", "building-b", "building-c", "building-d", "building-e", "building-f"
         };
 
+        static readonly string[] LowDetailCommercial =
+        {
+            "low-detail-building-a", "low-detail-building-b", "low-detail-building-c", "low-detail-building-d",
+            "low-detail-building-e", "low-detail-building-f", "low-detail-building-g", "low-detail-building-h",
+            "low-detail-building-i", "low-detail-building-j", "low-detail-building-k", "low-detail-building-l",
+            "low-detail-building-m", "low-detail-building-n", "low-detail-building-wide-a", "low-detail-building-wide-b"
+        };
+
         static readonly string[] Skyscrapers =
         {
             "building-skyscraper-a", "building-skyscraper-b", "building-skyscraper-c",
@@ -71,6 +79,9 @@ namespace Scarline.Editor
             var list = tallBlock ? Skyscrapers : BlockBuildings;
             return list[Mathf.Abs(seed) % list.Length];
         }
+
+        public static string PickLowDetailCommercial(int seed) =>
+            LowDetailCommercial[Mathf.Abs(seed) % LowDetailCommercial.Length];
 
         public static string PickIndustrial(int seed) =>
             IndustrialBuildings[Mathf.Abs(seed) % IndustrialBuildings.Length];

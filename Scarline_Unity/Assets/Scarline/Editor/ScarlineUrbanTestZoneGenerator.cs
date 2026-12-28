@@ -370,22 +370,19 @@ namespace Scarline.Editor
             root.transform.SetParent(parent, false);
 
             PlacePrefab(root.transform, ScarlineUrbanTestZonePrefabFactory.PlayerStartPrefab,
-                new Vector3(-42f, 0.05f, MainCoordZ), Quaternion.identity, "Player Start");
+                ScarlineMainRaceGrid.PlayerStartPosition, Quaternion.LookRotation(Vector3.right), "Player Start");
             PlacePrefab(root.transform, ScarlineUrbanTestZonePrefabFactory.GaragePrefab,
-                new Vector3(46f, 0f, -30f), Quaternion.Euler(0f, -20f, 0f), "Garage Point");
+                ScarlineMainRaceGrid.GaragePosition,
+                Quaternion.LookRotation(ScarlineMainRaceGrid.GarageForward, Vector3.up), "Garage Point");
             PlacePrefab(root.transform, ScarlineUrbanTestZonePrefabFactory.MissionPrefab,
-                new Vector3(36f, 0.05f, 34f), Quaternion.Euler(0f, -35f, 0f), "Mission Point");
+                ScarlineMainRaceGrid.MissionPosition, Quaternion.LookRotation(Vector3.right), "Mission Point");
         }
 
         static Transform[] AddShortTrafficLoop(Transform parent)
         {
             var routeParent = new GameObject("TrafficRoute");
             routeParent.transform.SetParent(parent, false);
-            var pts = new[]
-            {
-                new Vector3(-38f, 0.75f, 2.5f), new Vector3(-8f, 0.75f, 2.5f),
-                new Vector3(20f, 0.75f, 2.5f), new Vector3(40f, 0.75f, -2.5f)
-            };
+            var pts = ScarlineMainRaceGrid.TrafficLoop;
 
             var route = new Transform[pts.Length];
             for (var i = 0; i < pts.Length; i++)
@@ -431,7 +428,7 @@ namespace Scarline.Editor
             var director = directorGo.AddComponent<PolicePursuitDirector>();
             var policeMat = ScarlineTrafficMaterials.Police ?? ScarlineSurfaceMaterials.Police;
             var cop = ScarlineKenneyVehicleImport.InstantiatePolice(parent, "Police Interceptor",
-                new Vector3(30f, 0.85f, -12f), policeMat, cabin, 180f)
+                ScarlineMainRaceGrid.PoliceSpawn, policeMat, cabin, 45f)
                 ?? ScarlineCityGeneratorPlaceholders.PlaceTrafficCar(parent, "Police Interceptor",
                     new Vector3(30f, 0.85f, -12f), policeMat, cabin, 99, route, 0f);
             if (cop)
